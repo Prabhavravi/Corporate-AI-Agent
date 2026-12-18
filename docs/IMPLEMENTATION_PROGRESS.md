@@ -1,5 +1,44 @@
 # Implementation Progress
 
+## Day 3 — Python data preparation
+
+Status: complete for the requested synthetic-data preparation scope.
+
+Completed:
+
+- Added deterministic Pandas/NumPy generators and committed CSV fixtures for
+  25 knowledge documents, 120 operational tasks, 120 department metrics, 7
+  tools, 60 agent runs, 60 feedback records, and 18 human approvals.
+- Covered Human Resources, Finance, Operations, Information Technology, and
+  Sales with seed `20261218` and recorded checksums in
+  `data/synthetic/manifest.json`.
+- Added 16 fixed evaluation cases across normal, ambiguous, unauthorized,
+  sensitive-action, prompt-injection, invalid-argument, and missing-information
+  categories.
+- Added non-destructive cleaning and validation functions. Invalid rows are
+  retained and annotated; findings are written to
+  `data/synthetic/validation_errors.csv`.
+- Added referential-integrity checks for feedback/approval run IDs and explicit
+  access-level/scope filtering that remains subordinate to future server-side
+  authentication and RBAC.
+- Added `tests/test_data_quality.py` and `tests/test_validation.py`.
+
+Validation:
+
+- `PYTHONPATH=src python -m unittest discover -s tests -v` — 13 tests passed.
+- Synthetic bundle preparation — 0 errors, 166 warnings for optional lifecycle
+  nulls, and 13 informational type-correction records.
+- No rows were discarded by the preparation pipeline.
+
+Pending for later days:
+
+- Connect prepared datasets to authenticated service-layer identity, RBAC,
+  purpose, policy, and row/column scope enforcement.
+- Add LangGraph workflows, model adapters, approved tools, approval UI/API,
+  cancellation handling, audit-event orchestration, and end-to-end evaluation.
+
+---
+
 ## Day 2 — Data and SQL design
 
 Status: complete for the requested database-design scope.

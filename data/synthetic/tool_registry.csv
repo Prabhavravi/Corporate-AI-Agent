@@ -1,0 +1,8 @@
+tool_name,scope,input_schema,permission,approval_required,enabled,owner,access_level,updated_at
+approved_policy_search,department/document scope,"{""type"": ""object"", ""additionalProperties"": false}",policy.search,False,True,synthetic-platform-governance-owner,public,2026-12-16T12:00:00+00:00
+scoped_task_search,authorized team and owner scope,"{""type"": ""object"", ""additionalProperties"": false}",tasks.read,False,True,synthetic-platform-governance-owner,internal,2026-12-16T12:00:00+00:00
+readonly_kpi_query,approved department KPI scope,"{""type"": ""object"", ""additionalProperties"": false}",metrics.read,False,True,synthetic-platform-governance-owner,internal,2026-12-16T12:00:00+00:00
+task_priority_scoring,authorized task fields,"{""type"": ""object"", ""additionalProperties"": false}",tasks.score_priority,False,True,synthetic-platform-governance-owner,internal,2026-12-16T12:00:00+00:00
+escalation_risk_scoring,authorized task fields,"{""type"": ""object"", ""additionalProperties"": false}",tasks.score_risk,False,True,synthetic-platform-governance-owner,confidential,2026-12-16T12:00:00+00:00
+operational_report_prepare,authorized report scope,"{""type"": ""object"", ""additionalProperties"": false}",reports.prepare,True,True,synthetic-platform-governance-owner,internal,2026-12-16T12:00:00+00:00
+follow_up_draft_prepare,authorized task scope; draft only,"{""type"": ""object"", ""additionalProperties"": false}",drafts.prepare,True,True,synthetic-platform-governance-owner,confidential,2026-12-16T12:00:00+00:00

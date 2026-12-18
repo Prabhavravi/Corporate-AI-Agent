@@ -79,6 +79,31 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - Added schema/query validation tests using synthetic fixtures and documented
   the tables in `docs/data_dictionary.md`.
 
+## Day 3 completed work
+
+- Added deterministic Pandas/NumPy generators for knowledge documents,
+  operational tasks, department metrics, tool registry, agent execution runs,
+  user feedback, and human approvals across Human Resources, Finance,
+  Operations, Information Technology, and Sales.
+- Generated 25 knowledge documents, 120 tasks, 120 KPI observations, 7 tools,
+  60 execution runs, 60 feedback records, and 18 approval records using seed
+  `20261218`. All records are synthetic and schema-aligned with Day 2.
+- Added fixed evaluation fixtures with 16 cases covering normal questions,
+  task searches, KPI questions, ambiguity, unauthorized and sensitive actions,
+  prompt injection, invalid tool arguments, and missing information.
+- Added reusable non-destructive Pandas/NumPy preparation functions for missing
+  values, duplicates, type correction, date/status/priority/access validation,
+  ownership, freshness, risk scores, and referential integrity.
+- Added bundle loading, explicit access-level/scope filtering, row-level
+  validation annotations, and a retained validation issue report. The generated
+  bundle produced zero error-severity findings; 166 warnings are documented
+  optional lifecycle nulls and 13 info records are type corrections.
+- Added Day 3 tests for reproducibility, governance metadata, authorization and
+  restricted access behavior, stale data, invalid values, duplicates,
+  references, and non-destructive handling of invalid rows.
+- Documented the generation and preparation contract in
+  `docs/DATA_PREPARATION.md` and pinned tested Pandas/NumPy versions.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -119,11 +144,12 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 2
+## Pending tasks after Day 3
 
 - Complete the broader local development baseline and choose additional pinned
   packages only when needed by the next implementation slice.
-- Implement server-side identity/RBAC and scoped data access.
+- Integrate prepared datasets with authenticated service-layer identity, RBAC,
+  purpose, policy, and row/column scope enforcement.
 - Build the LangGraph state machine and approved tool interfaces.
 - Add approval persistence, expiry, cancellation, audit events, and replay metadata.
 - Add model evaluation, MLflow tracking, FastAPI endpoints, Streamlit screens, Docker assets, and tests.

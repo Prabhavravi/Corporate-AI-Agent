@@ -1,0 +1,121 @@
+date,department,metric_name,value,target,owner,access_level,updated_at
+2026-12-18,Human Resources,throughput,79.8232,80.0,synthetic-human-resources-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Human Resources,completion_rate,0.8656,0.85,synthetic-human-resources-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Human Resources,response_hours,22.0639,24.0,synthetic-human-resources-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Human Resources,quality_score,0.7996,0.92,synthetic-human-resources-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Human Resources,backlog_count,12.6353,12.0,synthetic-human-resources-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Human Resources,escalation_rate,0.0753,0.08,synthetic-human-resources-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Finance,throughput,79.0826,80.0,synthetic-finance-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Finance,completion_rate,0.9399,0.85,synthetic-finance-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Finance,response_hours,24.3797,24.0,synthetic-finance-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Finance,quality_score,0.8108,0.92,synthetic-finance-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Finance,backlog_count,12.1849,12.0,synthetic-finance-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Finance,escalation_rate,0.0712,0.08,synthetic-finance-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Operations,throughput,73.5944,80.0,synthetic-operations-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Operations,completion_rate,0.8132,0.85,synthetic-operations-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Operations,response_hours,23.1237,24.0,synthetic-operations-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Operations,quality_score,0.884,0.92,synthetic-operations-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Operations,backlog_count,11.8741,12.0,synthetic-operations-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Operations,escalation_rate,0.0773,0.08,synthetic-operations-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Information Technology,throughput,80.1539,80.0,synthetic-information-technology-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Information Technology,completion_rate,0.8496,0.85,synthetic-information-technology-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Information Technology,response_hours,24.4609,24.0,synthetic-information-technology-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Information Technology,quality_score,0.9075,0.92,synthetic-information-technology-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Information Technology,backlog_count,11.9774,12.0,synthetic-information-technology-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Information Technology,escalation_rate,0.0785,0.08,synthetic-information-technology-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Sales,throughput,82.4507,80.0,synthetic-sales-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Sales,completion_rate,0.8662,0.85,synthetic-sales-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Sales,response_hours,24.8191,24.0,synthetic-sales-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Sales,quality_score,0.9362,0.92,synthetic-sales-owner,internal,2026-12-18T12:00:00+00:00
+2026-12-18,Sales,backlog_count,11.7698,12.0,synthetic-sales-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-18,Sales,escalation_rate,0.0955,0.08,synthetic-sales-owner,confidential,2026-12-18T12:00:00+00:00
+2026-12-11,Human Resources,throughput,73.5747,80.0,synthetic-human-resources-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Human Resources,completion_rate,0.8545,0.85,synthetic-human-resources-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Human Resources,response_hours,23.1212,24.0,synthetic-human-resources-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Human Resources,quality_score,0.92,0.92,synthetic-human-resources-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Human Resources,backlog_count,10.6445,12.0,synthetic-human-resources-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Human Resources,escalation_rate,0.0734,0.08,synthetic-human-resources-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Finance,throughput,81.637,80.0,synthetic-finance-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Finance,completion_rate,0.6947,0.85,synthetic-finance-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Finance,response_hours,23.5745,24.0,synthetic-finance-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Finance,quality_score,0.9598,0.92,synthetic-finance-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Finance,backlog_count,12.2373,12.0,synthetic-finance-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Finance,escalation_rate,0.0842,0.08,synthetic-finance-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Operations,throughput,71.5414,80.0,synthetic-operations-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Operations,completion_rate,0.8083,0.85,synthetic-operations-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Operations,response_hours,26.817,24.0,synthetic-operations-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Operations,quality_score,0.9713,0.92,synthetic-operations-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Operations,backlog_count,12.7787,12.0,synthetic-operations-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Operations,escalation_rate,0.091,0.08,synthetic-operations-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Information Technology,throughput,82.4378,80.0,synthetic-information-technology-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Information Technology,completion_rate,0.9137,0.85,synthetic-information-technology-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Information Technology,response_hours,20.7992,24.0,synthetic-information-technology-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Information Technology,quality_score,0.8522,0.92,synthetic-information-technology-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Information Technology,backlog_count,12.7673,12.0,synthetic-information-technology-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Information Technology,escalation_rate,0.0798,0.08,synthetic-information-technology-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Sales,throughput,82.9884,80.0,synthetic-sales-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Sales,completion_rate,0.8873,0.85,synthetic-sales-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Sales,response_hours,25.0274,24.0,synthetic-sales-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Sales,quality_score,0.8833,0.92,synthetic-sales-owner,internal,2026-12-17T12:00:00+00:00
+2026-12-11,Sales,backlog_count,12.0473,12.0,synthetic-sales-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-11,Sales,escalation_rate,0.0973,0.08,synthetic-sales-owner,confidential,2026-12-17T12:00:00+00:00
+2026-12-04,Human Resources,throughput,75.8253,80.0,synthetic-human-resources-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Human Resources,completion_rate,0.8001,0.85,synthetic-human-resources-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Human Resources,response_hours,22.5188,24.0,synthetic-human-resources-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Human Resources,quality_score,0.9438,0.92,synthetic-human-resources-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Human Resources,backlog_count,11.5018,12.0,synthetic-human-resources-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Human Resources,escalation_rate,0.0693,0.08,synthetic-human-resources-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Finance,throughput,77.5307,80.0,synthetic-finance-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Finance,completion_rate,0.7873,0.85,synthetic-finance-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Finance,response_hours,24.23,24.0,synthetic-finance-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Finance,quality_score,0.8532,0.92,synthetic-finance-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Finance,backlog_count,11.4051,12.0,synthetic-finance-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Finance,escalation_rate,0.073,0.08,synthetic-finance-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Operations,throughput,82.4982,80.0,synthetic-operations-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Operations,completion_rate,0.7696,0.85,synthetic-operations-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Operations,response_hours,23.3261,24.0,synthetic-operations-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Operations,quality_score,0.7753,0.92,synthetic-operations-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Operations,backlog_count,11.8799,12.0,synthetic-operations-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Operations,escalation_rate,0.0804,0.08,synthetic-operations-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Information Technology,throughput,76.9856,80.0,synthetic-information-technology-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Information Technology,completion_rate,0.938,0.85,synthetic-information-technology-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Information Technology,response_hours,24.6095,24.0,synthetic-information-technology-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Information Technology,quality_score,0.9632,0.92,synthetic-information-technology-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Information Technology,backlog_count,12.3541,12.0,synthetic-information-technology-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Information Technology,escalation_rate,0.0693,0.08,synthetic-information-technology-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Sales,throughput,82.6794,80.0,synthetic-sales-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Sales,completion_rate,0.8258,0.85,synthetic-sales-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Sales,response_hours,24.0939,24.0,synthetic-sales-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Sales,quality_score,0.9226,0.92,synthetic-sales-owner,internal,2026-12-16T12:00:00+00:00
+2026-12-04,Sales,backlog_count,11.0703,12.0,synthetic-sales-owner,confidential,2026-12-16T12:00:00+00:00
+2026-12-04,Sales,escalation_rate,0.0768,0.08,synthetic-sales-owner,confidential,2026-12-16T12:00:00+00:00
+2026-11-27,Human Resources,throughput,78.0602,80.0,synthetic-human-resources-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Human Resources,completion_rate,0.7912,0.85,synthetic-human-resources-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Human Resources,response_hours,24.0669,24.0,synthetic-human-resources-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Human Resources,quality_score,0.9491,0.92,synthetic-human-resources-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Human Resources,backlog_count,11.3043,12.0,synthetic-human-resources-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Human Resources,escalation_rate,0.0867,0.08,synthetic-human-resources-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Finance,throughput,78.9017,80.0,synthetic-finance-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Finance,completion_rate,0.8485,0.85,synthetic-finance-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Finance,response_hours,23.2077,24.0,synthetic-finance-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Finance,quality_score,0.8626,0.92,synthetic-finance-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Finance,backlog_count,11.9151,12.0,synthetic-finance-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Finance,escalation_rate,0.077,0.08,synthetic-finance-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Operations,throughput,73.2155,80.0,synthetic-operations-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Operations,completion_rate,0.8361,0.85,synthetic-operations-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Operations,response_hours,22.2442,24.0,synthetic-operations-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Operations,quality_score,1.051,0.92,synthetic-operations-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Operations,backlog_count,11.0516,12.0,synthetic-operations-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Operations,escalation_rate,0.0871,0.08,synthetic-operations-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Information Technology,throughput,83.9818,80.0,synthetic-information-technology-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Information Technology,completion_rate,0.8755,0.85,synthetic-information-technology-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Information Technology,response_hours,25.6981,24.0,synthetic-information-technology-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Information Technology,quality_score,0.8105,0.92,synthetic-information-technology-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Information Technology,backlog_count,12.6399,12.0,synthetic-information-technology-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Information Technology,escalation_rate,0.0827,0.08,synthetic-information-technology-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Sales,throughput,76.0303,80.0,synthetic-sales-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Sales,completion_rate,0.9219,0.85,synthetic-sales-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Sales,response_hours,22.6934,24.0,synthetic-sales-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Sales,quality_score,0.9412,0.92,synthetic-sales-owner,internal,2026-12-15T12:00:00+00:00
+2026-11-27,Sales,backlog_count,12.1834,12.0,synthetic-sales-owner,confidential,2026-12-15T12:00:00+00:00
+2026-11-27,Sales,escalation_rate,0.0822,0.08,synthetic-sales-owner,confidential,2026-12-15T12:00:00+00:00

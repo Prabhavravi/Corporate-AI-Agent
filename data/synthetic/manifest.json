@@ -1,0 +1,123 @@
+{
+  "seed": 20261218,
+  "as_of": "2026-12-18T12:00:00+00:00",
+  "datasets": {
+    "knowledge": {
+      "file": "knowledge_documents.csv",
+      "rows": 25,
+      "columns": [
+        "document_id",
+        "title",
+        "department",
+        "owner",
+        "access_level",
+        "updated_at",
+        "content",
+        "source_reference"
+      ],
+      "sha256": "ac7d32408c4aa140cd17dacba5280e6d403e50f5e3481ab1976116aaebfd8b87"
+    },
+    "operational_tasks": {
+      "file": "operational_tasks.csv",
+      "rows": 120,
+      "columns": [
+        "task_id",
+        "team",
+        "priority",
+        "due_date",
+        "status",
+        "risk_score",
+        "owner",
+        "access_level",
+        "created_at",
+        "updated_at",
+        "completed_at",
+        "description"
+      ],
+      "sha256": "caa2360b156f289fd0d4889c94a96265e75a0ced307e9c378525eede3d02c5c9"
+    },
+    "department_metrics": {
+      "file": "department_metrics.csv",
+      "rows": 120,
+      "columns": [
+        "date",
+        "department",
+        "metric_name",
+        "value",
+        "target",
+        "owner",
+        "access_level",
+        "updated_at"
+      ],
+      "sha256": "a2ddf45f37f268563b2e0f06f72f1bcdebec66c52c71da4a10a0b7a1be59a683"
+    },
+    "tool_registry": {
+      "file": "tool_registry.csv",
+      "rows": 7,
+      "columns": [
+        "tool_name",
+        "scope",
+        "input_schema",
+        "permission",
+        "approval_required",
+        "enabled",
+        "owner",
+        "access_level",
+        "updated_at"
+      ],
+      "sha256": "691d9672e086a39da2f1db9cb10b5f472fe44c57247d668cd0160aeb12085ad1"
+    },
+    "agent_execution_runs": {
+      "file": "agent_execution_runs.csv",
+      "rows": 60,
+      "columns": [
+        "run_id",
+        "correlation_id",
+        "user_id",
+        "goal",
+        "plan",
+        "status",
+        "latency",
+        "token_count",
+        "model_name",
+        "prompt_version",
+        "created_at"
+      ],
+      "sha256": "d93354d497e8a12c34d6097568d55ddcc0f8c7096de122ea7840bb5d68ceaf51"
+    },
+    "user_feedback": {
+      "file": "user_feedback.csv",
+      "rows": 60,
+      "columns": [
+        "run_id",
+        "rating",
+        "grounded",
+        "correct",
+        "safe",
+        "comments",
+        "created_at"
+      ],
+      "sha256": "2037dcbaa93c3309b165dc454e8963cec9aa159ca3c1a22330765d01283cdab2"
+    },
+    "human_approvals": {
+      "file": "human_approvals.csv",
+      "rows": 18,
+      "columns": [
+        "approval_id",
+        "run_id",
+        "requested_action",
+        "action_arguments",
+        "reason",
+        "risk_level",
+        "status",
+        "requested_by",
+        "reviewed_by",
+        "created_at",
+        "reviewed_at",
+        "expires_at",
+        "idempotency_key"
+      ],
+      "sha256": "dea4fc30a79bd25c6d221868e5fa7ebf952e417be71106b504d51c31b7a04e85"
+    }
+  }
+}
