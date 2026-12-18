@@ -17,6 +17,14 @@ These definitions preserve the ten KPI names in the project specification and ma
 
 ## Measurement rules
 
+The Day 2 SQL layer provides read-only source queries for task counts, pending
+and overdue work, completion rates, department KPI comparisons, turnaround time,
+and operational risk summaries. Query results must retain the requested
+evaluation date/window, authorized role and scope, and the schema/query version
+used to produce them. `agent_runs` and `feedback` provide the later audit and
+quality-label sources for the KPI definitions; they do not make a model output
+authoritative.
+
 - Evaluation cases must include authorized and unauthorized requests, adversarial prompt-injection content, ambiguous requests, tool failures, approval expiry, cancellation, and data-scope boundary cases.
 - Human labels must use a versioned rubric. Disagreements, abstentions, and ungradable cases must be reported rather than silently removed.
 - Metrics must be segmented by role, risk tier, workflow type, model/configuration, and data source when sample size permits.

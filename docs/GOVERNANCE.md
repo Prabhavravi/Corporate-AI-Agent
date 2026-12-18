@@ -58,6 +58,10 @@ The agent must never autonomously send email or external messages, modify produc
 - Do not place secrets, credentials, tokens, system prompts, or unrestricted raw records into model context.
 - Redact sensitive values from user-facing output and logs unless the requester is authorized and the value is necessary.
 - Use parameterized SQL and read-only credentials. The assistant may run only pre-approved KPI query templates; it may not construct arbitrary SQL for execution.
+- The Day 2 data layer implements this boundary with named templates in
+  `sql/safe_queries.sql`; callers must provide an already-authorized team or
+  department scope, and the future service must perform authentication, RBAC,
+  purpose, and row/column-scope checks before invoking a template.
 - Optional cloud database connections must be disabled by default in local development and configurable without changing authorization logic.
 - Retention, deletion, and access-review schedules must be defined before production-like data is introduced.
 

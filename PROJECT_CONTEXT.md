@@ -65,6 +65,20 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - Added KPI definitions preserving all ten metrics from the project specification.
 - Added persistent instructions for future Codex sessions in `AGENTS.md`.
 
+## Day 2 completed work
+
+- Added provider-neutral SQL schema for approved knowledge, tasks, metrics,
+  allowlisted tools, agent-run audit metadata, feedback, and approval state.
+- Added ownership, access classification, freshness timestamps, keys,
+  relationships, lifecycle checks, and indexes.
+- Added parameterized, named read-only analytical query templates with SQLite
+  and PostgreSQL turnaround-time variants.
+- Added a Python database configuration/data-access layer and initialization
+  script. SQLite is the default; PostgreSQL/Supabase is optional and selected
+  only through environment variables.
+- Added schema/query validation tests using synthetic fixtures and documented
+  the tables in `docs/data_dictionary.md`.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -74,13 +88,24 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - PostgreSQL/Supabase support will be an adapter/configuration choice, not a hard dependency.
 - KPI definitions use auditable numerator/denominator or measurement rules and must be versioned with evaluation datasets.
 
+## Day 2 decisions
+
+- `tasks.completed_at` is stored to support a reproducible average-turnaround
+  query; `approvals.expires_at` is stored to support explicit expiry states.
+- `metrics.owner` is required to satisfy the source-governance rule that every
+  data source has an owner, access level, and freshness timestamp.
+- The data-access layer exposes only named query templates. Future service code
+  must perform authentication, RBAC, purpose, and data-scope checks before
+  passing scope parameters to those templates.
+- No database file, raw data, credential, or model artifact is committed.
+
 ## 15-day schedule
 
 | Day | Focus | Exit artifact |
 | --- | --- | --- |
 | 1 | Use case and governance | Scope, roles, policies, KPIs, Git foundation |
-| 2 | Local development baseline | Pinned dependencies, configuration, synthetic fixtures, test harness |
-| 3 | Data and knowledge foundations | Policy/task schemas, ingestion contract, retrieval corpus, data-access scopes |
+| 2 | Data and SQL design | SQL schema, safe analytical queries, provider configuration, validation tests |
+| 3 | Data and knowledge foundations | Ingestion contract, retrieval corpus, data-access scopes |
 | 4 | Model and prompt baseline | Ollama model adapter, prompt templates, structured-output contract |
 | 5 | LangGraph workflow skeleton | State graph, checkpoints, routing, error states |
 | 6 | Approved tools | Policy search, task search, read-only SQL KPI tool interfaces |
@@ -94,10 +119,10 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 1
+## Pending tasks after Day 2
 
-- Choose and pin compatible package versions after local compatibility testing.
-- Create synthetic schemas, fixtures, and a local database without real employee information.
+- Complete the broader local development baseline and choose additional pinned
+  packages only when needed by the next implementation slice.
 - Implement server-side identity/RBAC and scoped data access.
 - Build the LangGraph state machine and approved tool interfaces.
 - Add approval persistence, expiry, cancellation, audit events, and replay metadata.

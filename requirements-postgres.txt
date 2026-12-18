@@ -1,0 +1,2 @@
+# Optional provider for CORP_DB_BACKEND=postgres.
+psycopg[binary]==3.2.3

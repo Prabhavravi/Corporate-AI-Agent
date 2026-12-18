@@ -1,6 +1,8 @@
 # Corporate Operations Agentic AI Assistant
 
-Day 1 establishes the scope, architecture decisions, governance framework, and repository controls for a 15-day industry-level implementation of a corporate operations assistant with human approval controls.
+Day 1 established the scope and governance foundation. Day 2 adds the local-first
+SQL data model, safe analytical query allowlist, provider configuration, and
+schema validation for the corporate operations assistant.
 
 ## Objective
 
@@ -8,12 +10,16 @@ The assistant will help synthetic corporate users answer policy questions, plan 
 
 The system is local-first: Ollama is the default inference path, local files/SQL are the default data path, and an optional free-tier PostgreSQL provider such as Supabase can be configured without making the project dependent on paid services.
 
-## Day 1 deliverables
+## Deliverables
 
 - Project scope and 15-day schedule: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md)
 - Central governance and safety policy: [docs/GOVERNANCE.md](docs/GOVERNANCE.md)
 - KPI definitions: [docs/KPI_DEFINITIONS.md](docs/KPI_DEFINITIONS.md)
 - Persistent Codex/developer instructions: [AGENTS.md](AGENTS.md)
+- SQL schema: [sql/schema.sql](sql/schema.sql)
+- Read-only analytical queries: [sql/safe_queries.sql](sql/safe_queries.sql)
+- Data dictionary: [docs/data_dictionary.md](docs/data_dictionary.md)
+- Progress log: [docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)
 - Git branches: `main` and `development`
 
 ## Planned technology baseline
@@ -22,7 +28,19 @@ Python, LangGraph, LangChain, Ollama, Pandas, NumPy, SQL, LightGBM, JAX, MLflow,
 
 ## Current status
 
-No agent, model chain, tool executor, database schema, API endpoint, or Streamlit interface is implemented yet. Day 1 intentionally delivers documentation and repository foundations only.
+No agent, model chain, tool executor, API endpoint, or Streamlit interface is
+implemented yet. The Day 2 database foundation is available through SQLite by
+default; PostgreSQL/Supabase remains optional and environment-configured.
+
+Initialize a local database without committing the generated file:
+
+```bash
+python scripts/init_db.py
+```
+
+The safe query repository accepts only named templates from
+`sql/safe_queries.sql`; it does not expose unrestricted SQL execution. Install
+`requirements-postgres.txt` only when using the optional PostgreSQL adapter.
 
 ## Working agreement
 
@@ -30,4 +48,5 @@ Read [AGENTS.md](AGENTS.md) and [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) before 
 
 ## Next step
 
-Day 2 should convert the scope into a local development baseline: environment configuration, dependency pinning, synthetic data fixtures, and a minimal test harness, while keeping the agent itself unimplemented until the planned workflow and policy boundaries are tested.
+Day 3 should add the approved knowledge/task ingestion contracts and scoped
+retrieval foundations, while keeping executable agent workflows out of scope.
