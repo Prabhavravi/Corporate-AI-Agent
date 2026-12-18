@@ -1,5 +1,47 @@
 # Implementation Progress
 
+## Day 4 — Analytics baseline
+
+Status: complete for the requested read-only descriptive analytics scope.
+
+Completed:
+
+- Added reusable Pandas/NumPy functions for task volumes, priorities, status,
+  overdue work, completion rates, turnaround time, high-risk tasks, KPI
+  actual-versus-target comparisons, department performance, underperforming
+  metrics, bottleneck signals, lifecycle inconsistencies, and data-quality
+  summaries.
+- Added separate Matplotlib/Seaborn visualization functions and generated nine
+  figures under `reports/figures/` from the existing validated CSV bundle.
+- Added `notebooks/eda_baseline.ipynb` and `scripts/run_eda.py`; both use the
+  same analytics functions and do not regenerate source datasets.
+- Added the calculated baseline report in `docs/analytics_baseline.md`, a
+  machine-readable `reports/analytics_summary.json`, and analytics unit tests.
+- Pinned the tested Matplotlib and Seaborn versions alongside the existing
+  Pandas/NumPy baseline.
+
+Validation:
+
+- `PYTHONPATH=src python -m unittest discover -s tests -v` — 18 tests passed.
+- `MPLCONFIGDIR=/private/tmp/corp-ops-mplconfig PYTHONPATH=src python
+  scripts/run_eda.py` — 120 task rows analyzed and 9 figures generated.
+- Existing Day 3 preparation findings remain unchanged: 0 error-severity
+  records, 166 warnings for optional lifecycle nulls, and 13 informational
+  type-correction records.
+
+Decision:
+
+- The requested Day 4 analytics slice is implemented before model/prompt work.
+  The original schedule lists model/prompt baseline on Day 4 and analytics
+  capabilities on Day 7; model integration remains pending and this change
+  does not build ML models.
+
+Pending for later days:
+
+- Add model/prompt baseline, LangGraph workflows, authenticated service-layer
+  identity/RBAC, approved tools, approval UI/API, cancellation handling,
+  audit-event orchestration, and end-to-end evaluation.
+
 ## Day 3 — Python data preparation
 
 Status: complete for the requested synthetic-data preparation scope.

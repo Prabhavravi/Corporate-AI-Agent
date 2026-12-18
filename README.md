@@ -20,6 +20,9 @@ The system is local-first: Ollama is the default inference path, local files/SQL
 - Read-only analytical queries: [sql/safe_queries.sql](sql/safe_queries.sql)
 - Data dictionary: [docs/data_dictionary.md](docs/data_dictionary.md)
 - Progress log: [docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md)
+- Analytics baseline: [docs/analytics_baseline.md](docs/analytics_baseline.md),
+  [notebooks/eda_baseline.ipynb](notebooks/eda_baseline.ipynb), and generated
+  figures in [reports/figures](reports/figures)
 - Git branches: `main` and `development`
 
 ## Planned technology baseline
@@ -29,8 +32,10 @@ Python, LangGraph, LangChain, Ollama, Pandas, NumPy, SQL, LightGBM, JAX, MLflow,
 ## Current status
 
 No agent, model chain, tool executor, API endpoint, or Streamlit interface is
-implemented yet. The Day 2 database foundation is available through SQLite by
-default; PostgreSQL/Supabase remains optional and environment-configured.
+implemented yet. The Day 4 descriptive analytics baseline is available through
+Pandas/NumPy with Matplotlib/Seaborn figures. The Day 2 database foundation is
+available through SQLite by default; PostgreSQL/Supabase remains optional and
+environment-configured.
 
 Initialize a local database without committing the generated file:
 
@@ -48,5 +53,6 @@ Read [AGENTS.md](AGENTS.md) and [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) before 
 
 ## Next step
 
-Day 3 should add the approved knowledge/task ingestion contracts and scoped
-retrieval foundations, while keeping executable agent workflows out of scope.
+The next implementation slice should add the model/prompt baseline and then
+the LangGraph workflow foundations, while keeping executable external actions
+out of scope.

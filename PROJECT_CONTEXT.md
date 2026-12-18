@@ -104,6 +104,27 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - Documented the generation and preparation contract in
   `docs/DATA_PREPARATION.md` and pinned tested Pandas/NumPy versions.
 
+## Day 4 completed work
+
+- Added reusable, read-only Pandas/NumPy analytics for task volume, status and
+  priority, overdue and high-risk work, completion rate, turnaround time,
+  department KPI performance, direction-aware actual-versus-target comparison,
+  underperforming metrics, operational bottlenecks, lifecycle inconsistencies,
+  and validation findings.
+- Added separate Matplotlib/Seaborn plotting functions and generated nine
+  report figures under `reports/figures/` from the existing validated synthetic
+  bundle without regenerating source datasets.
+- Added `notebooks/eda_baseline.ipynb`, `scripts/run_eda.py`,
+  `docs/analytics_baseline.md`, `reports/analytics_summary.json`, and
+  `tests/test_analytics.py`.
+- Pinned tested Matplotlib and Seaborn versions in `requirements.txt`.
+
+## Day 4 decision
+
+- The requested Day 4 analytics baseline was implemented before the original
+  schedule's model/prompt baseline. Model integration remains out of scope for
+  this slice; analytics are descriptive, deterministic, and read-only.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -144,10 +165,10 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 3
+## Pending tasks after Day 4
 
-- Complete the broader local development baseline and choose additional pinned
-  packages only when needed by the next implementation slice.
+- Build the model/prompt baseline and complete the broader local development
+  baseline with additional pinned packages only when needed.
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
   purpose, policy, and row/column scope enforcement.
 - Build the LangGraph state machine and approved tool interfaces.
