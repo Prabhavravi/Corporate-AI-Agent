@@ -1,0 +1,6 @@
+# Day 1 placeholder.
+# Dependencies will be selected, version-pinned, and security-reviewed before
+# the first executable agent implementation is merged.
+# Planned technology families: FastAPI, Streamlit, LangChain, LangGraph,
+# Ollama integration, Pandas, NumPy, SQLAlchemy, LightGBM, JAX, MLflow,
+# PostgreSQL/Supabase connectivity, testing, linting, and observability.

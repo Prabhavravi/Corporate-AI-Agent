@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Test, coverage, and build output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Local data and model/runtime artifacts
+data/raw/
+data/processed/
+data/exports/
+models/
+mlruns/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE and operating-system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs and local secrets
+logs/
+*.log
+secrets/
+
+# Docker/local runtime overrides
+docker-compose.override.yml
