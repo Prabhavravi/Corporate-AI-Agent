@@ -1,5 +1,48 @@
 # Implementation Progress
 
+# Day 5 — LLM structured outputs
+
+Status: complete for the requested validated local-model component scope.
+
+Completed:
+
+- Added strict Pydantic schemas for intent results, tool call requests, plan
+  steps, agent plans, evidence context, citations, and final responses.
+- Added centralized Ollama configuration with environment-variable overrides
+  for base URL, model, temperature, timeout, and bounded retries.
+- Added LangChain `ChatOllama` structured-output integration with malformed JSON
+  recovery, deterministic re-validation, timeout/provider failure handling, and
+  safe fallbacks. Tests inject fake model responses and do not call a server.
+- Added separate intent, plan, and response components with prompt templates.
+- Added deterministic tool allowlist, approval-gate checks, no-plan behavior for
+  unauthorized/ambiguous intents, and citation/action grounding checks.
+- Added tests for valid classification/plans/responses, malformed JSON, missing
+  fields, invalid tools, model-assigned permission fields, unauthorized and
+  ambiguous requests, fabricated citations, unavailable Ollama, timeouts, and
+  retry bounds.
+- Pinned and compatibility-tested `langchain-core`, `langchain-ollama`, the
+  Ollama Python client, and Pydantic versions.
+
+Validation:
+
+- `PYTHONPATH=src python -m unittest discover -s tests -v` — Day 5 tests plus
+  prior tests pass.
+- The model layer remains advisory and does not implement authentication, RBAC,
+  data-scope enforcement, tool execution, approvals, or the complete workflow.
+
+Decision:
+
+- `CORP_*` environment variables are the documented configuration names, with
+  common Ollama names accepted as fallback aliases. Model output cannot grant
+  permissions; service/workflow code must perform authorization independently.
+
+Pending for later days:
+
+- Add LangGraph state, routing, checkpoints, cancellation, and explicit error
+  states.
+- Connect authenticated identities to approved tool interfaces and enforce
+  purpose, row/column scope, approval state, and audit events server-side.
+
 ## Day 4 — Analytics baseline
 
 Status: complete for the requested read-only descriptive analytics scope.

@@ -125,6 +125,35 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
   schedule's model/prompt baseline. Model integration remains out of scope for
   this slice; analytics are descriptive, deterministic, and read-only.
 
+## Day 5 completed work
+
+- Added strict Pydantic structured-output schemas for intent results, plan
+  steps/tool calls, agent plans, evidence context, citations, and final
+  responses.
+- Added centralized environment-configured Ollama settings and a LangChain
+  `ChatOllama` adapter with bounded retries, timeout/provider failure handling,
+  fenced/embedded JSON recovery, deterministic validation, and safe fallbacks.
+- Added independent intent identification, plan generation, and response
+  generation components with prompt templates.
+- Added deterministic plan checks for the approved tool allowlist and
+  approval-gated draft tools. Unauthorized and ambiguous intents do not enter
+  plan generation. Response citations/actions must match caller-supplied
+  evidence/actions; the model cannot fabricate them.
+- Added mocked unit tests for valid outputs, malformed JSON, missing fields,
+  invalid tools, permission-field rejection, unauthorized/ambiguous intents,
+  citation grounding, model unavailability, timeouts, and retry bounds.
+
+## Day 5 decisions
+
+- The model layer is advisory only. It cannot authenticate, authorize, grant
+  permissions, execute tools, approve actions, or change records.
+- `CORP_OLLAMA_BASE_URL`, `CORP_OLLAMA_MODEL`, `CORP_OLLAMA_TEMPERATURE`,
+  `CORP_OLLAMA_TIMEOUT_SECONDS`, and `CORP_LLM_RETRY_LIMIT` centralize model
+  configuration; common unprefixed aliases are accepted as fallbacks.
+- Invalid or incomplete output fails closed to an ambiguous intent, a no-step
+  plan, or a response that states no validated answer was produced. Raw prompts
+  and model output are not written to validation logs.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -165,10 +194,10 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 4
+## Pending tasks after Day 5
 
-- Build the model/prompt baseline and complete the broader local development
-  baseline with additional pinned packages only when needed.
+- Build the LangGraph workflow skeleton and complete the broader local
+  development baseline with additional pinned packages only when needed.
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
   purpose, policy, and row/column scope enforcement.
 - Build the LangGraph state machine and approved tool interfaces.
