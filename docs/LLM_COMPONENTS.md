@@ -67,6 +67,8 @@ by the caller. The model cannot create a new citation or claim a tool action
 that was not supplied. On failure, the response contains no citations and
 reports insufficient evidence.
 
-The full LangGraph workflow, tool executor, authentication, authorization,
-approval persistence, audit orchestration, API, and UI remain out of scope for
-this slice.
+The Day 6 LangGraph workflow and fixed tool executor are documented in
+[ARCHITECTURE.md](ARCHITECTURE.md). Authentication/service integration,
+approval persistence, API, and UI remain pending; the graph accepts
+authenticated identity and scope as caller-supplied inputs and fails closed if
+they do not authorize the proposed plan.

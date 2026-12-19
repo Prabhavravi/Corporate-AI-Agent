@@ -24,6 +24,7 @@ The system is local-first: Ollama is the default inference path, local files/SQL
   [notebooks/eda_baseline.ipynb](notebooks/eda_baseline.ipynb), and generated
   figures in [reports/figures](reports/figures)
 - LLM structured-output contract: [docs/LLM_COMPONENTS.md](docs/LLM_COMPONENTS.md)
+- LangGraph agent architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Git branches: `main` and `development`
 
 ## Planned technology baseline
@@ -32,12 +33,14 @@ Python, LangGraph, LangChain, Ollama, Pandas, NumPy, SQL, LightGBM, JAX, MLflow,
 
 ## Current status
 
-No complete agent workflow, tool executor, API endpoint, or Streamlit interface
-is implemented yet. The Day 5 model layer provides three independently tested,
-validated components over Ollama; it does not authenticate requests, authorize
-users, execute tools, or mutate records. The Day 4 descriptive analytics
-baseline is available through Pandas/NumPy with Matplotlib/Seaborn figures. The
-Day 2 database foundation is available through SQLite by default;
+The Day 6 LangGraph workflow, fixed tool registry, bounded executor, and
+planner-executor-verifier tests are implemented. The Day 5 model layer provides
+three independently tested, validated components over Ollama. The graph
+performs deterministic role, allowlist, approval, data-scope, timeout,
+cancellation, recovery, and citation controls; it does not mutate records or
+send messages. API and Streamlit interfaces remain pending. The Day 4
+descriptive analytics baseline is available through Pandas/NumPy with
+Matplotlib/Seaborn figures. The Day 2 database foundation is available through SQLite by default;
 PostgreSQL/Supabase remains optional and environment-configured.
 
 Initialize a local database without committing the generated file:
@@ -62,6 +65,6 @@ test commands.
 
 ## Next step
 
-The next implementation slice should add the LangGraph workflow foundations,
-then authenticated service-layer identity/RBAC and approved tool interfaces,
-while keeping executable external actions out of scope.
+The next implementation slice should connect the graph to an authenticated
+service-layer identity/RBAC boundary and approval persistence, while keeping
+executable external actions out of scope.

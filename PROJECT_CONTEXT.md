@@ -4,7 +4,7 @@
 
 **Corporate Operations Agentic AI Assistant with Human Approval Controls**
 
-This is a 15-day implementation project for a secure corporate operations assistant using synthetic users and synthetic operational data. Day 1 establishes the foundation and governance framework; executable agent behavior is intentionally out of scope for this day.
+This is a 15-day implementation project for a secure corporate operations assistant using synthetic users and synthetic operational data. Day 1 established the foundation and governance framework; Day 6 now adds the bounded LangGraph/LangChain agent core while keeping external and irreversible actions out of scope.
 
 ## Objective
 
@@ -154,6 +154,44 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
   plan, or a response that states no validated answer was produced. Raw prompts
   and model output are not written to validation logs.
 
+## Day 6 completed work
+
+- Added `src/agent/state.py` with a typed LangGraph state separating one
+  workflow execution, short-term conversation context, and redacted audit
+  events. It includes bounded tool/recovery/workflow controls and cancellation
+  state.
+- Added `src/agent/graph.py` with explicit planner-executor-verifier nodes for
+  goal interpretation, permission checking, plan creation/validation, approval
+  routing, tool selection/execution, observation, verification, bounded
+  reflection/recovery, and cited response generation.
+- Added `src/agent/policies.py` with deterministic role/tool authorization and
+  data-scope checks. Model output cannot widen identity, role, access levels,
+  team scope, approval state, or the tool allowlist.
+- Added `src/agent/executor.py` with a fixed registry for policy lookup, scoped
+  task search, named read-only KPI queries, priority scoring, escalation-risk
+  scoring, report preparation, and non-sending follow-up drafts. Tool inputs
+  use Pydantic schemas and every definition has a permission scope, approval
+  flag, timeout, and handler.
+- Added mocked graph tests for normal execution, unauthorized requests,
+  invalid-plan recovery, tool failure/retry termination, approval gating,
+  argument validation, data-scope denial, and cancellation.
+- Added the LangGraph workflow diagram and state/tool boundary documentation in
+  `docs/ARCHITECTURE.md`; pinned tested `langgraph==1.3.3`.
+
+## Day 6 decisions
+
+- The graph receives authenticated identity and already-authorized data scopes
+  from its caller. This slice does not invent authentication or persist
+  approvals; it fails closed when role, scope, plan, tool, or approval checks
+  are unavailable.
+- Tool registration is application-owned and static. No model-generated tool,
+  unrestricted SQL, production mutation, message send, payment action,
+  permission change, or irreversible operation is executable.
+- Recovery is bounded separately for invalid plans and tool/verification
+  failures. A failed or cancelled run does not silently resume.
+- Final source citations are rebuilt from tool results so the model can draft
+  wording but cannot invent or remove the workflow’s evidence references.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -194,13 +232,11 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 5
+## Pending tasks after Day 6
 
-- Build the LangGraph workflow skeleton and complete the broader local
-  development baseline with additional pinned packages only when needed.
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
-  purpose, policy, and row/column scope enforcement.
-- Build the LangGraph state machine and approved tool interfaces.
-- Add approval persistence, expiry, cancellation, audit events, and replay metadata.
+  purpose, policy, and row/column scope enforcement at the service boundary.
+- Add approval persistence, eligibility, expiry, cancellation, resume, audit
+  events, and replay metadata.
 - Add model evaluation, MLflow tracking, FastAPI endpoints, Streamlit screens, Docker assets, and tests.
 - Validate all KPI definitions on a fixed, versioned evaluation dataset.

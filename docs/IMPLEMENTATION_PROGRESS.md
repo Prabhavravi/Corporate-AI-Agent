@@ -1,5 +1,50 @@
 # Implementation Progress
 
+# Day 6 — LangGraph and LangChain agent core
+
+Status: complete for the requested planner-executor-verifier workflow scope.
+
+Completed:
+
+- Added a typed execution state and compiled LangGraph workflow with explicit
+  interpretation, authorization, planning, validation, approval, selection,
+  execution, observation, verification, recovery, and response nodes.
+- Reused the Day 5 LangChain/Ollama intent, plan, and response components. The
+  graph does not use OpenAI APIs.
+- Added deterministic role/tool authorization, plan allowlist checks, data
+  scope enforcement, fixed tool registration, Pydantic argument validation,
+  timeouts, bounded tool calls, cancellation checks, structured results, and
+  redacted callback/audit events.
+- Registered policy lookup, scoped task search, named read-only KPI query,
+  priority scoring, escalation-risk scoring, report preparation, and
+  non-sending follow-up draft interfaces.
+- Added mocked tests for normal, unauthorized, invalid-plan, tool-failure,
+  bounded-recovery, approval, argument-validation, data-scope, and cancellation
+  behavior.
+- Added [docs/ARCHITECTURE.md](ARCHITECTURE.md) with a LangGraph workflow
+  diagram and state/tool boundary notes.
+
+Validation:
+
+- `PYTHONPATH=src python -m unittest discover -s tests -v` — all tests pass.
+- No Ollama server is required by the graph tests; production model calls use
+  the existing local `ChatOllama` adapter only.
+
+Decision:
+
+- Agent state is execution-scoped and not persistent memory. A service may
+  persist the graph's redacted audit events separately after applying its own
+  retention and access controls.
+- External/irreversible actions remain prohibited. Approval-gated tools only
+  prepare previews and do not send or mutate records.
+
+Pending for later days:
+
+- Connect the graph to authenticated service-layer identity and approval
+  persistence with expiry, eligibility, resume, and cancellation APIs.
+- Add audit storage/replay metadata, FastAPI, Streamlit, evaluation, MLflow,
+  Docker, and final security checks.
+
 # Day 5 — LLM structured outputs
 
 Status: complete for the requested validated local-model component scope.

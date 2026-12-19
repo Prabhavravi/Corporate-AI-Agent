@@ -1,0 +1,63 @@
+# Corporate Operations Agent Architecture
+
+## Day 6 agent core
+
+The agent is a single bounded LangGraph execution graph. LangChain supplies the
+Ollama-backed intent, plan, and response components; model output remains
+advisory. Authentication, role authorization, data scope, allowlisted tools,
+approval state, cancellation, and final citation assembly are deterministic
+application controls.
+
+```mermaid
+flowchart TD
+    START([Request + authenticated scope]) --> I[interpret_goal\nLangChain/Ollama]
+    I --> P[check_permissions\nserver-side RBAC]
+    P -- denied or ambiguous --> R[generate_response\nfail closed]
+    P -- allowed --> C[create_plan\nLangChain/Ollama]
+    C --> V[validate_plan\nallowlist + role + scope]
+    V -- invalid --> X[reflect_and_recover\nbounded re-plan]
+    X -- retries remain --> C
+    X -- exhausted --> R
+    V -- valid --> A{approval_gate}
+    A -- pending/rejected/expired --> R
+    A -- not required/approved --> S[select_tool\nfixed registry]
+    S -- calls remain --> E[execute_tool\nvalidated args + timeout]
+    E --> O[observe_result\nredacted structured result]
+    O -- failure --> X2[reflect_and_recover\nbounded retry]
+    X2 -- retry remains --> S
+    X2 -- exhausted --> R
+    O -- success + calls remain --> S
+    O -- all calls complete --> Q[verify_result\ncompletion + evidence checks]
+    Q -- failed --> X2
+    Q -- passed --> R
+    R --> END([Cited final response + audit events])
+```
+
+## State boundaries
+
+- `AgentState` is one workflow execution and includes the current short-term
+  conversation context. It is not persistent memory.
+- The authenticated caller supplies `user_id`, `user_role`, allowed teams, and
+  allowed access levels. The model cannot add or widen these values.
+- `tool_results`, `retrieved_context`, and `citations` are collected only from
+  fixed registry handlers. Final citations are rebuilt from those results.
+- `audit_events` are redacted event metadata for a caller-owned append-only
+  audit sink. Day 6 does not add unrestricted persistence.
+
+## Tool controls
+
+`ToolRegistry` is fixed in application code and registers policy lookup, scoped
+task search, named read-only KPI queries, priority scoring, escalation-risk
+scoring, report preparation, and follow-up draft preparation. Every definition
+has an input schema, permission scope, approval flag, timeout, and handler.
+There is no model-controlled registration or arbitrary SQL execution. Draft
+handlers return previews with `send: false`; they do not send messages or write
+records.
+
+## Recovery and termination
+
+Invalid plans may be regenerated only within `max_recovery_attempts`. A failed
+tool is retried against the same request index within that bound. Tool calls,
+workflow iterations, timeouts, cancellation checks, and LangGraph recursion are
+bounded. Any limit, policy failure, malformed arguments, timeout, cancellation,
+or unavailable approval path fails closed and produces a labeled final state.
