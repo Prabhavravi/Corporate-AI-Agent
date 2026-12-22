@@ -1,6 +1,6 @@
 # Corporate Operations Assistant Governance and Safety Policy
 
-**Policy status:** Day 1 baseline
+**Policy status:** Day 8 baseline with advisory LightGBM task-priority scoring
 
 **Owner:** Project engineering and governance team
 
@@ -44,6 +44,14 @@ Any unknown, missing, expired, contradictory, or unavailable input evaluates to 
 | Escalation-risk scoring | Compute/read | Team Lead, Manager, Administrator; Employee only when explicitly permitted for own assigned work | Approved features only; show uncertainty and evidence; no automatic disciplinary or employment action |
 | Operational report preparation | Read/compute/draft | Employee for own scope; Team Lead/Manager for authorized team scope; Administrator for support | Scope check, source references, preview, audit event |
 | Follow-up draft preparation | Draft only | Employee for own tasks; Team Lead/Manager for authorized scope; Administrator for support | Never send; redact unnecessary sensitive data; human review before use/share |
+
+The approved `task_priority_scoring` implementation uses a versioned LightGBM
+multiclass model over synthetic operational fields. Its `priority` label is not
+an input feature. Scores, probabilities, confidence, and feature importance
+must remain advisory; model output cannot authorize an action, override a
+deterministic threshold, or replace human review. Escalation-risk scoring is a
+separate capability and fails closed until it has its own target, artifact, and
+evaluation.
 
 ### 3.3 Prohibited operations
 

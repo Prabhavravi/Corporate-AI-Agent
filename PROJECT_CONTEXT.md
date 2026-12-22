@@ -229,6 +229,40 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - The existing planner/executor/verifier LangGraph remains the only agent
   architecture. Tools are registered through its fixed registry.
 
+## Day 8 completed work
+
+- Added a separate LightGBM training pipeline in
+  `scripts/train_lightgbm.py` for multiclass prediction of the existing
+  synthetic task-priority label.
+- Added `src/models/lightgbm_model.py` with target-free feature engineering,
+  artifact loading, input validation, score-range checks, class probabilities,
+  confidence, and global feature importance.
+- Added reproducible class-preserving train/validation/test splits, a majority
+  baseline, actual accuracy/precision/recall/F1/ROC-AUC evaluation, feature
+  definitions, model configuration, and a saved local artifact under ignored
+  `models/`.
+- Registered the LightGBM scorer as the fixed `task_priority_scoring` tool with
+  existing authorization scope filters and an explicit advisory-only result.
+  The pre-existing escalation-risk entry now fails closed until it has a
+  separately approved target and model.
+- Added model loading, validation, reproducibility, score-range, feature
+  leakage, evaluation, and agent-integration tests.
+- Documented the model contract, actual held-out metrics, feature importance,
+  limitations, and governance controls in `docs/lightgbm_task_priority.md`.
+
+## Day 8 decisions
+
+- The existing `priority` field is the target, not a feature. Features use due
+  urgency, lifecycle state, team workload/completion patterns, task age, and
+  validated risk indicators without task identifiers or completion timestamps.
+- The LightGBM test result is below the majority baseline on the fixed
+  synthetic split. This is reported without embellishment and blocks any claim
+  of production readiness.
+- Model artifacts are generated locally and ignored by Git. Reviewable metrics,
+  feature definitions, importance, and configuration are committed instead.
+- Scores cannot authorize or execute work, set policy thresholds, override
+  permissions, or replace a human approval decision.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -260,7 +294,7 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 5 | LangGraph workflow skeleton | State graph, checkpoints, routing, error states |
 | 6 | Approved tools | Policy search, task search, read-only SQL KPI tool interfaces |
 | 7 | Analytics capabilities | Priority and escalation-risk scoring with baseline evaluation |
-| 8 | Report and follow-up planning | Report plan and non-sending draft workflow |
+| 8 | LightGBM task-priority scoring | Reproducible model, evaluation report, feature importance, and advisory tool |
 | 9 | Human approval controls | Approval requests, eligibility, expiry, rejection, cancellation, resume |
 | 10 | Safety hardening | Prompt-injection defenses, leakage controls, tool validation, fail-closed behavior |
 | 11 | Auditability | Correlation IDs, structured audit events, trace/replay metadata |
@@ -269,11 +303,11 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 7
+## Pending tasks after Day 8
 
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
   purpose, policy, and row/column scope enforcement at the service boundary.
 - Add approval persistence, eligibility, expiry, cancellation, resume, audit
   events, and replay metadata.
-- Add model evaluation, MLflow tracking, FastAPI endpoints, Streamlit screens, Docker assets, and tests.
+- Add MLflow tracking, FastAPI endpoints, Streamlit screens, Docker assets, and tests.
 - Validate all KPI definitions on a fixed, versioned evaluation dataset.

@@ -1,0 +1,132 @@
+{
+  "artifact_path": "models/task_priority_lightgbm.txt",
+  "as_of": "2026-12-18T12:00:00+00:00",
+  "backend": "lightgbm",
+  "class_counts": {
+    "critical": 13,
+    "high": 33,
+    "low": 20,
+    "medium": 54
+  },
+  "class_labels": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "feature_definitions": [
+    {
+      "description": "Calendar days from the supplied analysis date to the task due date.",
+      "leakage_control": "Computed without priority or target-derived fields.",
+      "name": "days_until_due",
+      "source": "due_date, as_of"
+    },
+    {
+      "description": "1 when due_date is before the supplied analysis date, otherwise 0.",
+      "leakage_control": "Uses only the analysis timestamp and due date.",
+      "name": "overdue_indicator",
+      "source": "days_until_due"
+    },
+    {
+      "description": "Calendar age of the task at the supplied analysis date.",
+      "leakage_control": "Does not use updated_at, completed_at, or priority.",
+      "name": "task_age_days",
+      "source": "created_at, as_of"
+    },
+    {
+      "description": "Existing synthetic operational risk indicator, constrained to 0\u20131.",
+      "leakage_control": "Validated source field; it is not derived from priority.",
+      "name": "risk_score",
+      "source": "risk_score"
+    },
+    {
+      "description": "Open tasks divided by total tasks for the task's team.",
+      "leakage_control": "Aggregates status only; priority is excluded.",
+      "name": "team_workload",
+      "source": "team, status in the scoring frame"
+    },
+    {
+      "description": "Completed tasks divided by total tasks for the task's team.",
+      "leakage_control": "Reference statistics use lifecycle status only, never priority.",
+      "name": "team_completion_rate",
+      "source": "team, status in the reference frame"
+    },
+    {
+      "description": "Mean source risk score for the task's team.",
+      "leakage_control": "Reference statistics use risk_score only, never priority.",
+      "name": "team_mean_risk_score",
+      "source": "team, risk_score in the reference frame"
+    },
+    {
+      "description": "One-hot department/team indicator.",
+      "leakage_control": "Categorical source field; no owner or identifier is used.",
+      "name": "team",
+      "source": "team"
+    },
+    {
+      "description": "One-hot lifecycle status indicator.",
+      "leakage_control": "Validated lifecycle field; no completion timestamp is used.",
+      "name": "status",
+      "source": "status"
+    }
+  ],
+  "feature_names": [
+    "days_until_due",
+    "overdue_indicator",
+    "task_age_days",
+    "risk_score",
+    "team_workload",
+    "team_completion_rate",
+    "team_mean_risk_score",
+    "team_Finance",
+    "team_Human Resources",
+    "team_Information Technology",
+    "team_Operations",
+    "team_Sales",
+    "status_blocked",
+    "status_cancelled",
+    "status_completed",
+    "status_deferred",
+    "status_in_progress",
+    "status_pending"
+  ],
+  "hyperparameters": {
+    "boosting_type": "gbdt",
+    "class_weight": "balanced",
+    "colsample_bytree": 0.9,
+    "deterministic": true,
+    "force_col_wise": true,
+    "importance_type": "split",
+    "learning_rate": 0.05,
+    "max_depth": 4,
+    "min_child_samples": 5,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 100,
+    "n_jobs": 1,
+    "num_class": 4,
+    "num_leaves": 7,
+    "objective": "multiclass",
+    "random_state": 20261218,
+    "reg_alpha": 0.1,
+    "reg_lambda": 0.5,
+    "subsample": 0.9,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 1,
+    "verbosity": -1
+  },
+  "model_version": "task-priority-lightgbm-v1",
+  "rows": {
+    "all": 120,
+    "test": 25,
+    "train": 70,
+    "validation": 25
+  },
+  "seed": 20261218,
+  "split": {
+    "test_fraction": 0.2,
+    "train_fraction": 0.6,
+    "validation_fraction": 0.2
+  },
+  "target": "priority"
+}

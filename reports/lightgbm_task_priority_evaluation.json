@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-12-18T12:00:00+00:00",
+  "label_leakage_control": "priority is the label and is excluded from every feature matrix.",
+  "limitations": [
+    "The dataset contains 120 synthetic snapshot rows and should not be treated as production validation.",
+    "Status and team aggregates reflect the supplied operational frame; they are not causal drivers.",
+    "The score is advisory and does not authorize, prioritize automatically, or execute any action."
+  ],
+  "majority_baseline_test": {
+    "accuracy": 0.44,
+    "f1_macro": 0.1527777777777778,
+    "precision_macro": 0.11,
+    "recall_macro": 0.25,
+    "roc_auc_ovr_macro": 0.5
+  },
+  "model": {
+    "test": {
+      "accuracy": 0.16,
+      "f1_macro": 0.11666666666666667,
+      "precision_macro": 0.11458333333333333,
+      "recall_macro": 0.13068181818181818,
+      "roc_auc_ovr_macro": 0.37012987012987014
+    },
+    "train": {
+      "accuracy": 0.7857142857142857,
+      "f1_macro": 0.7915748213922655,
+      "precision_macro": 0.7650255754475703,
+      "recall_macro": 0.8537554824561403,
+      "roc_auc_ovr_macro": 0.9625380258349558
+    },
+    "validation": {
+      "accuracy": 0.2,
+      "f1_macro": 0.18834586466165415,
+      "precision_macro": 0.181547619047619,
+      "recall_macro": 0.20616883116883117,
+      "roc_auc_ovr_macro": 0.5275072150072149
+    }
+  },
+  "model_version": "task-priority-lightgbm-v1",
+  "seed": 20261218,
+  "split_rows": {
+    "all": 120,
+    "test": 25,
+    "train": 70,
+    "validation": 25
+  },
+  "target": "priority",
+  "target_definition": "Existing synthetic task priority label: low, medium, high, or critical.",
+  "test_improvement_over_baseline": {
+    "accuracy": -0.28,
+    "f1_macro": -0.03611111111111112,
+    "precision_macro": 0.004583333333333328,
+    "recall_macro": -0.11931818181818182,
+    "roc_auc_ovr_macro": -0.12987012987012986
+  }
+}

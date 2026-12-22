@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from corporate_ops.data_access import QuerySafetyError, SafeQueryRepository
 from llm.schemas import ToolCallRequest
+from models.lightgbm_model import DEFAULT_AS_OF, LightGBMTaskPriorityScorer
 from tools.knowledge import KnowledgeSearchInput, KnowledgeSearchTool
 from tools.sql_tool import SQLAnalyticsContext, SQLAnalyticsTool, SQLQueryInput
 
@@ -246,16 +247,47 @@ def _kpi_query(repository: SafeQueryRepository | None) -> ToolHandler:
     return handler
 
 
-def _priority_scoring(arguments: PriorityScoringInput, context: ToolExecutionContext) -> ToolOutput:
-    team = _scope(arguments.team_scope, context)
-    frame = pd.read_csv(_SYNTHETIC / "operational_tasks.csv")
-    frame = frame.loc[(frame["team"] == team) & frame["access_level"].isin(context.allowed_access_levels)]
-    if arguments.task_ids:
-        frame = frame.loc[frame["task_id"].isin(arguments.task_ids)]
-    weights = {"critical": 1.0, "high": 0.75, "medium": 0.5, "low": 0.25}
-    frame = frame.assign(priority_score=frame["priority"].map(weights).fillna(0.0) * 0.6 + frame["risk_score"] * 0.4)
-    data = frame[["task_id", "team", "priority", "risk_score", "priority_score"]].to_dict(orient="records")
-    return ToolOutput(data=data, performed_action="task priority scoring completed")
+def _priority_scoring(
+    scorer: LightGBMTaskPriorityScorer,
+) -> ToolHandler:
+    def handler(arguments: PriorityScoringInput, context: ToolExecutionContext) -> ToolOutput:
+        team = _scope(arguments.team_scope, context)
+        frame = pd.read_csv(_SYNTHETIC / "operational_tasks.csv")
+        frame = frame.loc[
+            (frame["team"] == team)
+            & frame["access_level"].isin(context.allowed_access_levels)
+        ]
+        if context.allowed_owners:
+            frame = frame.loc[frame["owner"].isin(context.allowed_owners)]
+        reference_frame = frame.copy()
+        if arguments.task_ids:
+            frame = frame.loc[frame["task_id"].isin(arguments.task_ids)]
+        if frame.empty:
+            raise ValueError("no_tasks_in_authorized_scope")
+        as_of = context.as_of_date or DEFAULT_AS_OF.isoformat()
+        scored = scorer.score(frame, as_of=as_of, reference_tasks=reference_frame)
+        return ToolOutput(
+            data={
+                "target": "priority",
+                "model_version": scorer.model_version,
+                "advisory_only": True,
+                "score_interpretation": (
+                    "priority_score is the expected ordinal priority from 0 to 1; "
+                    "it is a recommendation and does not authorize or execute action"
+                ),
+                "feature_importance": scorer.feature_importance(limit=10),
+                "scores": scored.to_dict(orient="records"),
+            },
+            performed_action="LightGBM task priority scoring completed",
+        )
+
+    return handler
+
+
+def _unimplemented_escalation_scoring(arguments: PriorityScoringInput, context: ToolExecutionContext) -> ToolOutput:
+    """Fail closed until a separately trained escalation model is approved."""
+
+    raise RuntimeError("escalation_risk_model_not_implemented")
 
 
 def _draft_generation(arguments: DraftGenerationInput, context: ToolExecutionContext) -> ToolOutput:
@@ -270,6 +302,7 @@ def build_default_registry(
     *,
     kpi_repository: SafeQueryRepository | None = None,
     knowledge_tool: KnowledgeSearchTool | None = None,
+    priority_scorer: LightGBMTaskPriorityScorer | None = None,
 ) -> ToolRegistry:
     """Build the fixed initial registry; no model-controlled registration exists."""
 
@@ -285,10 +318,26 @@ def build_default_registry(
         ToolDefinition("readonly_kpi_query", "Run one named read-only KPI query", KPIQueryInput, "kpi:read", False, 5.0, _kpi_query(kpi_repository))
     )
     registry.register(
-        ToolDefinition("task_priority_scoring", "Compute an advisory task priority score", PriorityScoringInput, "task:compute", False, 5.0, _priority_scoring)
+        ToolDefinition(
+            "task_priority_scoring",
+            "Compute an advisory LightGBM task priority score",
+            PriorityScoringInput,
+            "task:compute",
+            False,
+            5.0,
+            _priority_scoring(priority_scorer or LightGBMTaskPriorityScorer()),
+        )
     )
     registry.register(
-        ToolDefinition("escalation_risk_scoring", "Placeholder for approved escalation-risk scoring", PriorityScoringInput, "risk:compute", False, 5.0, _priority_scoring)
+        ToolDefinition(
+            "escalation_risk_scoring",
+            "Escalation-risk scoring is unavailable until a separately evaluated model is approved",
+            PriorityScoringInput,
+            "risk:compute",
+            False,
+            5.0,
+            _unimplemented_escalation_scoring,
+        )
     )
     registry.register(
         ToolDefinition("operational_report_prepare", "Prepare a report preview without sending or writing", DraftGenerationInput, "report:draft", True, 5.0, _draft_generation)

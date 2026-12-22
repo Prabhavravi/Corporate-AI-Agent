@@ -1,0 +1,79 @@
+{
+  "feature_definitions": [
+    {
+      "description": "Calendar days from the supplied analysis date to the task due date.",
+      "leakage_control": "Computed without priority or target-derived fields.",
+      "name": "days_until_due",
+      "source": "due_date, as_of"
+    },
+    {
+      "description": "1 when due_date is before the supplied analysis date, otherwise 0.",
+      "leakage_control": "Uses only the analysis timestamp and due date.",
+      "name": "overdue_indicator",
+      "source": "days_until_due"
+    },
+    {
+      "description": "Calendar age of the task at the supplied analysis date.",
+      "leakage_control": "Does not use updated_at, completed_at, or priority.",
+      "name": "task_age_days",
+      "source": "created_at, as_of"
+    },
+    {
+      "description": "Existing synthetic operational risk indicator, constrained to 0\u20131.",
+      "leakage_control": "Validated source field; it is not derived from priority.",
+      "name": "risk_score",
+      "source": "risk_score"
+    },
+    {
+      "description": "Open tasks divided by total tasks for the task's team.",
+      "leakage_control": "Aggregates status only; priority is excluded.",
+      "name": "team_workload",
+      "source": "team, status in the scoring frame"
+    },
+    {
+      "description": "Completed tasks divided by total tasks for the task's team.",
+      "leakage_control": "Reference statistics use lifecycle status only, never priority.",
+      "name": "team_completion_rate",
+      "source": "team, status in the reference frame"
+    },
+    {
+      "description": "Mean source risk score for the task's team.",
+      "leakage_control": "Reference statistics use risk_score only, never priority.",
+      "name": "team_mean_risk_score",
+      "source": "team, risk_score in the reference frame"
+    },
+    {
+      "description": "One-hot department/team indicator.",
+      "leakage_control": "Categorical source field; no owner or identifier is used.",
+      "name": "team",
+      "source": "team"
+    },
+    {
+      "description": "One-hot lifecycle status indicator.",
+      "leakage_control": "Validated lifecycle field; no completion timestamp is used.",
+      "name": "status",
+      "source": "status"
+    }
+  ],
+  "feature_names": [
+    "days_until_due",
+    "overdue_indicator",
+    "task_age_days",
+    "risk_score",
+    "team_workload",
+    "team_completion_rate",
+    "team_mean_risk_score",
+    "team_Finance",
+    "team_Human Resources",
+    "team_Information Technology",
+    "team_Operations",
+    "team_Sales",
+    "status_blocked",
+    "status_cancelled",
+    "status_completed",
+    "status_deferred",
+    "status_in_progress",
+    "status_pending"
+  ],
+  "target": "priority"
+}

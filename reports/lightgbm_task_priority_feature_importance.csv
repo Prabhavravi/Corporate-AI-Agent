@@ -1,0 +1,19 @@
+feature,gain,split
+task_age_days,134.08752755075693,49
+team_workload,65.1014781743288,18
+risk_score,63.97209130227566,33
+days_until_due,31.101109087467194,19
+team_mean_risk_score,30.23116624355316,12
+status_pending,19.36143982410431,5
+status_completed,17.809350609779358,5
+status_in_progress,17.6078200340271,8
+team_completion_rate,15.840410113334656,6
+team_Human Resources,15.688390016555786,6
+team_Finance,6.864760041236877,3
+status_deferred,1.2962199449539185,1
+overdue_indicator,0.0,0
+status_blocked,0.0,0
+status_cancelled,0.0,0
+team_Information Technology,0.0,0
+team_Operations,0.0,0
+team_Sales,0.0,0

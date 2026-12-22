@@ -23,6 +23,9 @@ The system is local-first: Ollama is the default inference path, local files/SQL
 - Analytics baseline: [docs/analytics_baseline.md](docs/analytics_baseline.md),
   [notebooks/eda_baseline.ipynb](notebooks/eda_baseline.ipynb), and generated
   figures in [reports/figures](reports/figures)
+- LightGBM task-priority model: [docs/lightgbm_task_priority.md](docs/lightgbm_task_priority.md),
+  training entry point [scripts/train_lightgbm.py](scripts/train_lightgbm.py),
+  and evaluation outputs in [reports](reports)
 - LLM structured-output contract: [docs/LLM_COMPONENTS.md](docs/LLM_COMPONENTS.md)
 - LangGraph agent architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Git branches: `main` and `development`
@@ -33,14 +36,17 @@ Python, LangGraph, LangChain, Ollama, Pandas, NumPy, SQL, LightGBM, JAX, MLflow,
 
 ## Current status
 
-The Day 6 LangGraph workflow, fixed tool registry, bounded executor, and
+The Day 8 LangGraph workflow, fixed tool registry, bounded executor, and
 planner-executor-verifier tests are implemented. The Day 5 model layer provides
 three independently tested, validated components over Ollama. The graph
 performs deterministic role, allowlist, approval, data-scope, timeout,
 cancellation, recovery, and citation controls; it does not mutate records or
 send messages. API and Streamlit interfaces remain pending. The Day 4
 descriptive analytics baseline is available through Pandas/NumPy with
-Matplotlib/Seaborn figures. The Day 2 database foundation is available through SQLite by default;
+Matplotlib/Seaborn figures. The LightGBM task-priority pipeline is available
+with a reproducible split, baseline comparison, feature importance, and
+advisory tool integration; its current synthetic test score is below the
+majority baseline. The Day 2 database foundation is available through SQLite by default;
 PostgreSQL/Supabase remains optional and environment-configured.
 
 Initialize a local database without committing the generated file:
