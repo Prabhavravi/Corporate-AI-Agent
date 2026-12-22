@@ -15,6 +15,7 @@ APPROVED_TOOL_NAMES = frozenset(
         "approved_policy_search",
         "scoped_task_search",
         "readonly_kpi_query",
+        "operational_kpi_anomaly_scoring",
         "task_priority_scoring",
         "escalation_risk_scoring",
         "operational_report_prepare",

@@ -1,0 +1,120 @@
+{
+  "backend": "jax",
+  "evaluation": {
+    "jax_test": {
+      "accuracy": 1.0,
+      "actual_positive_count": 3,
+      "balanced_accuracy": 1.0,
+      "f1": 1.0,
+      "precision": 1.0,
+      "predicted_positive_count": 3,
+      "recall": 1.0,
+      "threshold": 0.17
+    },
+    "jax_validation": {
+      "accuracy": 0.9666666666666667,
+      "actual_positive_count": 5,
+      "balanced_accuracy": 0.98,
+      "f1": 0.9090909090909091,
+      "precision": 0.8333333333333334,
+      "predicted_positive_count": 6,
+      "recall": 1.0,
+      "threshold": 0.17
+    },
+    "statistical_baseline_test": {
+      "accuracy": 0.9333333333333333,
+      "actual_positive_count": 3,
+      "balanced_accuracy": 0.8148148148148148,
+      "f1": 0.6666666666666666,
+      "precision": 0.6666666666666666,
+      "predicted_positive_count": 3,
+      "recall": 0.6666666666666666,
+      "threshold": 0.57
+    },
+    "statistical_baseline_validation": {
+      "accuracy": 0.9333333333333333,
+      "actual_positive_count": 5,
+      "balanced_accuracy": 0.96,
+      "f1": 0.8333333333333333,
+      "precision": 0.7142857142857143,
+      "predicted_positive_count": 7,
+      "recall": 1.0,
+      "threshold": 0.57
+    }
+  },
+  "experiment": "operational_kpi_anomaly_scoring",
+  "features": [
+    "target_gap",
+    "directional_shortfall",
+    "robust_z_score"
+  ],
+  "inference_default_threshold": 0.17,
+  "label_definition": {
+    "description": "Synthetic evaluation reference label: a KPI misses its direction-aware target by at least 10%.",
+    "minimum_shortfall": 0.1,
+    "name": "material_directional_shortfall"
+  },
+  "limitations": [
+    "The 120-row, synthetic KPI snapshot is too small for production validation.",
+    "The fixed score is a transparent experiment, not a trained predictive model.",
+    "The evaluation label is a target-deviation reference rule and is not an independently adjudicated incident label.",
+    "Scores support review and reporting only; they do not authorize, prioritize, or execute work."
+  ],
+  "model_version": "operational-kpi-anomaly-jax-v1",
+  "score_function": {
+    "bias": -3.0,
+    "jax_array_dtype": "float32",
+    "training_required": false,
+    "type": "fixed_sigmoid_linear_score",
+    "weights": {
+      "directional_shortfall": 2.0,
+      "robust_z_score": 0.30000001192092896,
+      "target_gap": 8.0
+    }
+  },
+  "seed": 20261218,
+  "split": {
+    "dates": {
+      "test": [
+        "2026-12-18"
+      ],
+      "train": [
+        "2026-11-27",
+        "2026-12-04"
+      ],
+      "validation": [
+        "2026-12-11"
+      ]
+    },
+    "rows": {
+      "test": 30,
+      "train": 60,
+      "validation": 30
+    }
+  },
+  "task": "Flag KPI observations with a direction-aware target shortfall and robust historical deviation.",
+  "threshold_selection": {
+    "jax": {
+      "accuracy": 0.9666666666666667,
+      "actual_positive_count": 5,
+      "balanced_accuracy": 0.98,
+      "f1": 0.9090909090909091,
+      "precision": 0.8333333333333334,
+      "predicted_positive_count": 6,
+      "recall": 1.0,
+      "threshold": 0.17
+    },
+    "objective": "F1, then precision, then lower threshold as deterministic tie-breakers",
+    "selection_split": "validation",
+    "statistical_baseline": {
+      "accuracy": 0.9333333333333333,
+      "actual_positive_count": 5,
+      "balanced_accuracy": 0.96,
+      "f1": 0.8333333333333333,
+      "precision": 0.7142857142857143,
+      "predicted_positive_count": 7,
+      "recall": 1.0,
+      "threshold": 0.57
+    }
+  }
+}

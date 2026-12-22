@@ -61,3 +61,13 @@ The scoring artifact is not an authorization boundary. It cannot set policy
 thresholds, approve a request, change task records, send a message, or override
 human approval/cancellation. `escalation_risk_scoring` fails closed until a
 separate escalation target and model evaluation are approved.
+
+## Operational KPI anomaly scoring
+
+`operational_kpi_anomaly_scoring` delegates to the JAX scorer in
+`models.jax_model`. It reads the existing synthetic department KPI data after
+re-applying the authenticated department, access-level, and optional owner
+scope. The output includes a versioned score, validation-selected threshold,
+target-gap evidence, robust historical deviation, and `advisory_only: true`.
+It does not write data, authorize work, or send messages. Unsupported metrics,
+missing scope, invalid values, and empty authorized results fail closed.

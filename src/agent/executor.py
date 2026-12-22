@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from corporate_ops.data_access import QuerySafetyError, SafeQueryRepository
 from llm.schemas import ToolCallRequest
+from models.jax_model import DEFAULT_SCORE_THRESHOLD, score_kpi_anomalies
 from models.lightgbm_model import DEFAULT_AS_OF, LightGBMTaskPriorityScorer
 from tools.knowledge import KnowledgeSearchInput, KnowledgeSearchTool
 from tools.sql_tool import SQLAnalyticsContext, SQLAnalyticsTool, SQLQueryInput
@@ -38,6 +39,12 @@ KPIQueryInput = SQLQueryInput
 class PriorityScoringInput(ToolInput):
     team_scope: str | None = Field(default=None, max_length=100)
     task_ids: list[str] = Field(default_factory=list, max_length=50)
+
+
+class KPIAnomalyScoringInput(ToolInput):
+    team_scope: str | None = Field(default=None, max_length=100)
+    metric_names: list[str] = Field(default_factory=list, max_length=6)
+    max_results: int = Field(default=100, ge=1, le=100)
 
 
 class DraftGenerationInput(ToolInput):
@@ -290,6 +297,43 @@ def _unimplemented_escalation_scoring(arguments: PriorityScoringInput, context: 
     raise RuntimeError("escalation_risk_model_not_implemented")
 
 
+def _kpi_anomaly_scoring(arguments: KPIAnomalyScoringInput, context: ToolExecutionContext) -> ToolOutput:
+    """Score only the authenticated department's KPI observations."""
+
+    department = _scope(arguments.team_scope, context)
+    frame = pd.read_csv(_SYNTHETIC / "department_metrics.csv")
+    frame = frame.loc[
+        (frame["department"] == department)
+        & frame["access_level"].isin(context.allowed_access_levels)
+    ]
+    if context.allowed_owners:
+        frame = frame.loc[frame["owner"].isin(context.allowed_owners)]
+    if arguments.metric_names:
+        requested = {str(metric).strip() for metric in arguments.metric_names if str(metric).strip()}
+        frame = frame.loc[frame["metric_name"].isin(requested)]
+    if frame.empty:
+        raise ValueError("no_kpis_in_authorized_scope")
+    scored = score_kpi_anomalies(
+        frame[["date", "department", "metric_name", "value", "target"]],
+        reference_metrics=frame[["date", "department", "metric_name", "value", "target"]],
+        threshold=DEFAULT_SCORE_THRESHOLD,
+    ).head(arguments.max_results)
+    return ToolOutput(
+        data={
+            "target": "operational_kpi_anomaly",
+            "model_version": scored["model_version"].iloc[0],
+            "advisory_only": True,
+            "threshold": DEFAULT_SCORE_THRESHOLD,
+            "score_interpretation": (
+                "anomaly_score combines target-relative deviation, direction-aware shortfall, "
+                "and robust historical deviation; it supports review and does not authorize action"
+            ),
+            "scores": scored.to_dict(orient="records"),
+        },
+        performed_action="JAX operational KPI anomaly scoring completed",
+    )
+
+
 def _draft_generation(arguments: DraftGenerationInput, context: ToolExecutionContext) -> ToolOutput:
     _scope(arguments.team_scope, context)
     return ToolOutput(
@@ -337,6 +381,17 @@ def build_default_registry(
             False,
             5.0,
             _unimplemented_escalation_scoring,
+        )
+    )
+    registry.register(
+        ToolDefinition(
+            "operational_kpi_anomaly_scoring",
+            "Compute an advisory JAX operational KPI anomaly score",
+            KPIAnomalyScoringInput,
+            "kpi:compute",
+            False,
+            5.0,
+            _kpi_anomaly_scoring,
         )
     )
     registry.register(

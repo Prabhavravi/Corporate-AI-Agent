@@ -263,6 +263,39 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - Scores cannot authorize or execute work, set policy thresholds, override
   permissions, or replace a human approval decision.
 
+## Day 9 completed work
+
+- Selected operational KPI anomaly scoring because it complements the existing
+  task-priority LightGBM model with department-level target and historical
+  deviation evidence.
+- Added `src/models/jax_model.py` with strict input validation, numeric feature
+  preparation, a compact JAX array/scoring kernel, reproducible output, a
+  robust-z statistical baseline, binary evaluation metrics, and validation-only
+  threshold selection.
+- Added `scripts/run_jax_experiment.py` and the committed evaluation report in
+  `reports/jax_kpi_anomaly_evaluation.json`. The chronological split uses the
+  first two dates for reference history, the third for validation, and the
+  fourth as an untouched test date. The selected JAX threshold is `0.17`.
+- Registered `operational_kpi_anomaly_scoring` in the fixed LangGraph tool
+  registry and deterministic model/role allowlists. The tool reapplies
+  department, access-level, and optional owner scope and returns advisory
+  evidence only.
+- Added model, threshold, invalid-input, reproducibility, scope, and agent
+  integration tests, plus the scoring contract in `docs/jax_kpi_anomaly.md`.
+
+## Day 9 decisions
+
+- This is a transparent fixed numerical experiment, not unnecessary deep
+  learning and not a production predictor. No fitted artifact or model-driven
+  authorization is introduced.
+- The synthetic evaluation reference label is a direction-aware KPI shortfall
+  of at least 10% from target. It is explicitly a proxy label, not an incident
+  adjudication; the small synthetic results do not establish production
+  performance.
+- Both JAX and statistical-baseline thresholds are selected only on validation
+  by deterministic F1/precision/tie-break rules. Test results are reporting
+  only and cannot change the configured threshold.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -295,7 +328,7 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 6 | Approved tools | Policy search, task search, read-only SQL KPI tool interfaces |
 | 7 | Analytics capabilities | Priority and escalation-risk scoring with baseline evaluation |
 | 8 | LightGBM task-priority scoring | Reproducible model, evaluation report, feature importance, and advisory tool |
-| 9 | Human approval controls | Approval requests, eligibility, expiry, rejection, cancellation, resume |
+| 9 | JAX KPI anomaly scoring | Reproducible JAX experiment, validation-selected threshold, baseline comparison, and advisory tool |
 | 10 | Safety hardening | Prompt-injection defenses, leakage controls, tool validation, fail-closed behavior |
 | 11 | Auditability | Correlation IDs, structured audit events, trace/replay metadata |
 | 12 | FastAPI service | Authenticated endpoints, request lifecycle, health/readiness, error model |
@@ -303,7 +336,7 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 8
+## Pending tasks after Day 9
 
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
   purpose, policy, and row/column scope enforcement at the service boundary.

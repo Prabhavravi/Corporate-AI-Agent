@@ -47,11 +47,11 @@ flowchart TD
 ## Tool controls
 
 `ToolRegistry` is fixed in application code and registers permission-aware
-knowledge retrieval, scoped task search, named read-only KPI queries,
-priority scoring, escalation-risk scoring, report preparation, and follow-up
-draft preparation. Every definition has an input schema, permission scope,
-approval flag, timeout, and handler. Knowledge retrieval and SQL analytics are
-documented in [TOOLS.md](TOOLS.md).
+knowledge retrieval, scoped task search, named read-only KPI queries, JAX KPI
+anomaly scoring, priority scoring, escalation-risk scoring, report preparation,
+and follow-up draft preparation. Every definition has an input schema,
+permission scope, approval flag, timeout, and handler. Knowledge retrieval,
+SQL analytics, and anomaly scoring are documented in [TOOLS.md](TOOLS.md).
 There is no model-controlled registration or arbitrary SQL execution. Draft
 handlers return previews with `send: false`; they do not send messages or write
 records.

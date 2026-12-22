@@ -20,6 +20,7 @@ class IntentCategory(str, Enum):
     KNOWLEDGE_SEARCH = "knowledge_search"
     TASK_SEARCH = "task_search"
     KPI_ANALYTICS = "kpi_analytics"
+    KPI_ANOMALY = "kpi_anomaly"
     TASK_PRIORITIZATION = "task_prioritization"
     REPORT_GENERATION = "report_generation"
     FOLLOW_UP_DRAFTING = "follow_up_drafting"

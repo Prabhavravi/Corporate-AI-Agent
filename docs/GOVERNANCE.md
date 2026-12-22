@@ -1,6 +1,6 @@
 # Corporate Operations Assistant Governance and Safety Policy
 
-**Policy status:** Day 8 baseline with advisory LightGBM task-priority scoring
+**Policy status:** Day 9 baseline with advisory LightGBM task-priority and JAX KPI anomaly scoring
 
 **Owner:** Project engineering and governance team
 
@@ -40,6 +40,7 @@ Any unknown, missing, expired, contradictory, or unavailable input evaluates to 
 | Approved policy search | Read | Employee, Team Lead, Manager, Administrator | Document classification and scope filter; citations/evidence; prompt-injection scanning |
 | Scoped task search | Read | Employee for assigned scope; Team Lead/Manager for authorized team scope; Administrator for support access | Row/data-scope enforcement; no hidden sensitive fields |
 | Read-only KPI SQL | Read | Employee for permitted reports; Team Lead/Manager for team scope; Administrator for operations support | Query ID allowlist, parameterization, read-only credential, timeout, row/column scope, result-size cap |
+| Operational KPI anomaly scoring | Compute/read | Same as authorized KPI source data | JAX versioned scorer, target/deviation evidence, validation-selected threshold, scope filters, advisory-only output |
 | Task-priority scoring | Compute/read | Same as source task data | Approved features only; score explanation, model/version, uncertainty, no automatic employment decision |
 | Escalation-risk scoring | Compute/read | Team Lead, Manager, Administrator; Employee only when explicitly permitted for own assigned work | Approved features only; show uncertainty and evidence; no automatic disciplinary or employment action |
 | Operational report preparation | Read/compute/draft | Employee for own scope; Team Lead/Manager for authorized team scope; Administrator for support | Scope check, source references, preview, audit event |
@@ -52,6 +53,13 @@ must remain advisory; model output cannot authorize an action, override a
 deterministic threshold, or replace human review. Escalation-risk scoring is a
 separate capability and fails closed until it has its own target, artifact, and
 evaluation.
+
+The approved `operational_kpi_anomaly_scoring` implementation uses the
+versioned JAX scorer documented in [jax_kpi_anomaly.md](jax_kpi_anomaly.md).
+Its threshold is selected from the validation split of the fixed synthetic
+evaluation and recorded in the report; it is not chosen from test results or
+LLM output. The score and flag are analytical evidence only and cannot widen
+scope, authorize work, override policy, or replace human review.
 
 ### 3.3 Prohibited operations
 
