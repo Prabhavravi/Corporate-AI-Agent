@@ -228,7 +228,10 @@ def build_agent_graph(
         performed_actions = list(state.get("performed_actions", []))
         data = latest.get("data")
         citation_by_source = {
-            str(item.get("source_id")): str(item.get("locator", ""))
+            str(item.get("source_id")): {
+                "locator": str(item.get("locator", "")),
+                "title": str(item.get("title", "")),
+            }
             for item in latest.get("citations", [])
             if isinstance(item, dict) and item.get("source_id")
         }
@@ -236,10 +239,17 @@ def build_agent_graph(
             for row_number, row in enumerate(data):
                 if isinstance(row, dict):
                     source_id = str(row.get("document_id") or row.get("task_id") or f"{latest.get('tool_name')}-{row_number}")
-                    context.append(EvidenceContext(source_id=source_id, content=str(row), locator=citation_by_source.get(source_id, "")))
+                    citation = citation_by_source.get(source_id, {})
+                    context.append(EvidenceContext(source_id=source_id, content=str(row), locator=citation.get("locator", "")))
         for citation in latest.get("citations", []):
             if isinstance(citation, dict) and citation.get("source_id"):
-                citations.append(SourceCitation(source_id=str(citation["source_id"]), locator=str(citation.get("locator", ""))))
+                citations.append(
+                    SourceCitation(
+                        source_id=str(citation["source_id"]),
+                        title=str(citation.get("title", "")),
+                        locator=str(citation.get("locator", "")),
+                    )
+                )
         if latest.get("performed_action"):
             performed_actions.append(str(latest["performed_action"]))
         return {

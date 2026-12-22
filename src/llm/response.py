@@ -27,6 +27,8 @@ class ResponseGenerator:
             item if isinstance(item, EvidenceContext) else EvidenceContext.model_validate(item)
             for item in evidence
         ]
+        if not contexts:
+            return self.safe_fallback("No supporting information was found in approved knowledge or analytics sources.")
         actions = tuple(action.strip() for action in performed_actions if action.strip())
         source_ids = {item.source_id for item in contexts}
         allowed_citations = {(item.source_id, item.locator) for item in contexts}
@@ -69,7 +71,10 @@ class ResponseGenerator:
     @staticmethod
     def safe_fallback(reason: str) -> AgentResponse:
         return AgentResponse(
-            direct_answer="I could not produce a validated answer. Please clarify the request or review it manually.",
+            direct_answer=(
+                "I could not ground an answer in approved knowledge or analytics evidence. "
+                "Please clarify the request or review it manually."
+            ),
             supporting_evidence=[],
             source_citations=[],
             actions_performed=[],

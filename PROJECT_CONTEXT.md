@@ -192,6 +192,43 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 - Final source citations are rebuilt from tool results so the model can draft
   wording but cannot invent or remove the workflow’s evidence references.
 
+## Day 7 completed work
+
+- Added `src/tools/knowledge.py` with keyword retrieval over the approved
+  synthetic knowledge corpus, explicit department and access-level filtering,
+  verified synthetic ownership, freshness validation, bounded results, and no
+  unauthorized document exposure.
+- Added `src/tools/sql_tool.py` with a typed allowlist for task counts, pending
+  and overdue tasks, KPI comparisons, completion, turnaround time, operational
+  risk, and operational trends. Arbitrary SQL text is not accepted.
+- Connected both tools to the existing Day 6 static LangGraph registry while
+  preserving the `approved_policy_search` and `readonly_kpi_query` tool names.
+  The existing executor validates arguments, enforces scope, cancellation, and
+  timeouts, and returns structured results.
+- Added SQL access-level predicates before aggregation, stricter SELECT-only
+  template validation, SQLite read-query timeout handling, and bounded result
+  fetching.
+- Extended deterministic citations to retain knowledge document titles and
+  source references. Empty evidence now produces an explicit ungrounded
+  response.
+- Added `docs/TOOLS.md`, updated architecture/governance/data dictionary
+  documentation, and added tests for authorization, department filtering,
+  access restrictions, stale/unowned documents, citations, SQL injection,
+  unauthorized departments, row limits, and missing evidence.
+
+## Day 7 decisions
+
+- Keyword retrieval is the default local implementation; semantic embeddings
+  are not required for the approved synthetic corpus and remain modular future
+  work.
+- Freshness and ownership are deterministic data-layer checks. Model output,
+  prompts, and document text cannot widen access or override them.
+- SQL query names are allowlisted application inputs. Query templates remain
+  parameterized, SELECT-only, department scoped, access-level filtered, time
+  bounded, and row capped.
+- The existing planner/executor/verifier LangGraph remains the only agent
+  architecture. Tools are registered through its fixed registry.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -232,7 +269,7 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 6
+## Pending tasks after Day 7
 
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
   purpose, policy, and row/column scope enforcement at the service boundary.

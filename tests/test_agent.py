@@ -135,6 +135,8 @@ class AgentGraphTests(unittest.TestCase):
         self.assertTrue(state["tool_results"][0]["success"])
         self.assertTrue(state["retrieved_context"])
         self.assertIn("policy lookup completed", state["performed_actions"])
+        self.assertEqual(state["citations"][0].title, "Operations onboarding checklist")
+        self.assertEqual(state["final_response"].source_citations[0].title, "Operations onboarding checklist")
 
     def test_unauthorized_workflow_stops_before_planning(self) -> None:
         unauthorized = IntentResult(

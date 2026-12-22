@@ -14,6 +14,7 @@ SELECT
     COUNT(*) AS task_count
 FROM tasks
 WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
 GROUP BY team, status
 ORDER BY status;
 
@@ -33,6 +34,7 @@ SELECT
     description
 FROM tasks
 WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
   AND status IN ('pending', 'in_progress', 'blocked', 'deferred')
 ORDER BY
     CASE priority
@@ -59,6 +61,7 @@ SELECT
     description
 FROM tasks
 WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
   AND due_date < COALESCE(:as_of_date, CURRENT_DATE)
   AND status NOT IN ('completed', 'cancelled')
 ORDER BY due_date, risk_score DESC, task_id;
@@ -77,6 +80,7 @@ SELECT
     ) AS completion_rate_percent
 FROM tasks
 WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
 GROUP BY team;
 
 -- name: department_kpi_comparisons
@@ -94,6 +98,7 @@ SELECT
     updated_at
 FROM metrics
 WHERE department = :department_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
   AND "date" = :metric_date
 ORDER BY metric_name;
 
@@ -107,6 +112,7 @@ SELECT
     COUNT(*) AS completed_task_count
 FROM tasks
 WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
   AND status = 'completed'
   AND completed_at IS NOT NULL
 GROUP BY team;
@@ -121,6 +127,7 @@ SELECT
     COUNT(*) AS completed_task_count
 FROM tasks
 WHERE team = %(team_scope)s
+  AND access_level IN (%(access_level_1)s, %(access_level_2)s, %(access_level_3)s, %(access_level_4)s)
   AND status = 'completed'
   AND completed_at IS NOT NULL
 GROUP BY team;
@@ -142,5 +149,23 @@ SELECT
     ) AS overdue_task_count
 FROM tasks
 WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
   AND status NOT IN ('completed', 'cancelled')
 GROUP BY team;
+
+-- name: operational_trends
+-- dialect: common
+-- params: team_scope, start_date, end_date
+SELECT
+    due_date AS date,
+    team AS department,
+    COUNT(*) AS task_count,
+    SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_task_count,
+    SUM(CASE WHEN status NOT IN ('completed', 'cancelled') THEN 1 ELSE 0 END) AS open_task_count
+FROM tasks
+WHERE team = :team_scope
+  AND access_level IN (:access_level_1, :access_level_2, :access_level_3, :access_level_4)
+  AND due_date >= COALESCE(:start_date, due_date)
+  AND due_date <= COALESCE(:end_date, due_date)
+GROUP BY due_date, team
+ORDER BY due_date;

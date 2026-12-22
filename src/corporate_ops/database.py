@@ -85,7 +85,10 @@ def connect(config: DatabaseConfig) -> Any:
     config.validate()
     if config.backend == "sqlite":
         config.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
-        connection = sqlite3.connect(config.sqlite_path)
+        # Tool execution has a bounded worker thread. Allow the connection to
+        # be used by that one worker while the repository remains read-only;
+        # callers must still serialize shared connections at the service layer.
+        connection = sqlite3.connect(config.sqlite_path, check_same_thread=False)
         connection.execute("PRAGMA foreign_keys = ON")
         return connection
 

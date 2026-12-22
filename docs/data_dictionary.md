@@ -55,6 +55,11 @@ approved source without embedding uncontrolled external content.
 
 Index: `(department, access_level, updated_at)`.
 
+The Day 7 retrieval tool additionally verifies that the owner is approved for
+the department and that `updated_at` is fresh relative to the server-supplied
+as-of date before exposing content. The source reference is retained as the
+citation locator.
+
 ### `tasks`
 
 Operational work queue. `team` is the reporting department/team grouping used
@@ -94,6 +99,10 @@ department and metric on the same date.
 | `updated_at` | TIMESTAMP | Required freshness timestamp. |
 
 Index: `(department, date, metric_name)`.
+
+The agent exposes metrics only through the named, read-only analytics templates
+in `sql/safe_queries.sql`; callers cannot provide SQL text. Query results are
+department- and access-level-scoped and bounded by a timeout and row limit.
 
 ### `tool_registry`
 

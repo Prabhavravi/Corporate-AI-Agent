@@ -153,6 +153,9 @@ class EvidenceContext(StrictModel):
 
 class SourceCitation(StrictModel):
     source_id: str = Field(min_length=1, max_length=200)
+    # Knowledge citations retain the human-readable title alongside the stable
+    # document ID. Non-document evidence may leave this empty.
+    title: str = Field(default="", max_length=500)
     locator: str = Field(default="", max_length=500)
 
 

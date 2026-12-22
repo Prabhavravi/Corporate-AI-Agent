@@ -58,6 +58,8 @@ The agent must never autonomously send email or external messages, modify produc
 - Do not place secrets, credentials, tokens, system prompts, or unrestricted raw records into model context.
 - Redact sensitive values from user-facing output and logs unless the requester is authorized and the value is necessary.
 - Use parameterized SQL and read-only credentials. The assistant may run only pre-approved KPI query templates; it may not construct arbitrary SQL for execution.
+- Approved knowledge retrieval must filter department, access level, verified owner, and freshness before returning document content. Every document citation must retain its document ID, title, and approved source reference.
+- Read-only analytics must use the named allowlist in `docs/TOOLS.md`, parameterized inputs, a query timeout, a row cap, department authorization, and access-level predicates. Aggregates must be filtered before aggregation so restricted rows cannot leak through counts or trends.
 - The Day 2 data layer implements this boundary with named templates in
   `sql/safe_queries.sql`; callers must provide an already-authorized team or
   department scope, and the future service must perform authentication, RBAC,

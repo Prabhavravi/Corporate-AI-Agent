@@ -46,13 +46,26 @@ flowchart TD
 
 ## Tool controls
 
-`ToolRegistry` is fixed in application code and registers policy lookup, scoped
-task search, named read-only KPI queries, priority scoring, escalation-risk
-scoring, report preparation, and follow-up draft preparation. Every definition
-has an input schema, permission scope, approval flag, timeout, and handler.
+`ToolRegistry` is fixed in application code and registers permission-aware
+knowledge retrieval, scoped task search, named read-only KPI queries,
+priority scoring, escalation-risk scoring, report preparation, and follow-up
+draft preparation. Every definition has an input schema, permission scope,
+approval flag, timeout, and handler. Knowledge retrieval and SQL analytics are
+documented in [TOOLS.md](TOOLS.md).
 There is no model-controlled registration or arbitrary SQL execution. Draft
 handlers return previews with `send: false`; they do not send messages or write
 records.
+
+Knowledge results are filtered for department scope, access level, approved
+ownership, and freshness before content is exposed. Each document result keeps
+its ID, title, owner, department, access level, updated timestamp, and source
+reference. SQL calls use only named templates, parameterized scope values,
+access-level predicates, read-only validation, timeouts, and row caps.
+
+The graph carries document titles through `SourceCitation` and deterministically
+rebuilds final citations from tool results. When a tool returns no evidence,
+the response is explicitly marked ungrounded rather than inferred from the
+model.
 
 ## Recovery and termination
 

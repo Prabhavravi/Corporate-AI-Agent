@@ -8,20 +8,20 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from corporate_ops.data_access import SafeQueryRepository
+from corporate_ops.data_access import QuerySafetyError, SafeQueryRepository
 from llm.schemas import ToolCallRequest
+from tools.knowledge import KnowledgeSearchInput, KnowledgeSearchTool
+from tools.sql_tool import SQLAnalyticsContext, SQLAnalyticsTool, SQLQueryInput
 
 
 class ToolInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
-class PolicyLookupInput(ToolInput):
-    query: str = Field(min_length=1, max_length=300)
-    team_scope: str | None = Field(default=None, max_length=100)
-    max_results: int = Field(default=5, ge=1, le=20)
+# Public compatibility names retained from the Day 6 registry contract.
+PolicyLookupInput = KnowledgeSearchInput
 
 
 class TaskSearchInput(ToolInput):
@@ -31,19 +31,7 @@ class TaskSearchInput(ToolInput):
     max_results: int = Field(default=20, ge=1, le=100)
 
 
-class KPIQueryInput(ToolInput):
-    query_name: str = Field(min_length=1, max_length=80)
-    team_scope: str | None = Field(default=None, max_length=100)
-    department_scope: str | None = Field(default=None, max_length=100)
-    metric_date: str | None = Field(default=None, max_length=20)
-    as_of_date: str | None = Field(default=None, max_length=20)
-
-    @field_validator("query_name")
-    @classmethod
-    def safe_query_name(cls, value: str) -> str:
-        if not value.replace("_", "").isalnum():
-            raise ValueError("query_name must be an allowlisted name")
-        return value
+KPIQueryInput = SQLQueryInput
 
 
 class PriorityScoringInput(ToolInput):
@@ -65,6 +53,10 @@ class ToolExecutionContext:
     allowed_teams: tuple[str, ...]
     allowed_access_levels: tuple[str, ...]
     cancellation_requested: bool = False
+    allowed_owners: tuple[str, ...] = ()
+    as_of_date: str | None = None
+    max_document_age_days: int = 30
+    max_sql_rows: int = 100
 
 
 @dataclass(frozen=True)
@@ -169,10 +161,15 @@ class ToolExecutor:
         except concurrent.futures.TimeoutError:
             future.cancel()
             return ToolExecutionResult(request.tool_name, False, error_code="timeout")
+        except TimeoutError:
+            future.cancel()
+            return ToolExecutionResult(request.tool_name, False, error_code="timeout")
         except PermissionError as exc:
             future.cancel()
             error_code = str(exc) or "data_scope_denied"
             return ToolExecutionResult(request.tool_name, False, error_code=error_code)
+        except QuerySafetyError:
+            return ToolExecutionResult(request.tool_name, False, error_code="query_not_allowed")
         except Exception:
             return ToolExecutionResult(request.tool_name, False, error_code="tool_error")
         finally:
@@ -202,21 +199,19 @@ def _scope(requested: str | None, context: ToolExecutionContext) -> str:
     return context.allowed_teams[0]
 
 
-def _policy_lookup(arguments: PolicyLookupInput, context: ToolExecutionContext) -> ToolOutput:
-    team = _scope(arguments.team_scope, context)
-    frame = pd.read_csv(_SYNTHETIC / "knowledge_documents.csv")
-    frame = frame.loc[
-        (frame["department"] == team)
-        & frame["access_level"].isin(context.allowed_access_levels)
-    ]
-    terms = [term.lower() for term in arguments.query.split() if term.strip()]
-    if terms:
-        searchable = (frame["title"] + " " + frame["content"]).str.lower()
-        frame = frame.loc[searchable.map(lambda text: all(term in text for term in terms))]
-    rows = frame.head(arguments.max_results)
-    data = rows.to_dict(orient="records")
-    citations = tuple({"source_id": row["document_id"], "locator": row["source_reference"]} for row in data)
-    return ToolOutput(data=data, citations=citations, performed_action="policy lookup completed")
+def _policy_lookup(knowledge_tool: KnowledgeSearchTool) -> ToolHandler:
+    def handler(arguments: PolicyLookupInput, context: ToolExecutionContext) -> ToolOutput:
+        result = knowledge_tool.search(
+            arguments,
+            context,
+        )
+        return ToolOutput(
+            data=list(result.records),
+            citations=result.citations,
+            performed_action="policy lookup completed",
+        )
+
+    return handler
 
 
 def _task_search(arguments: TaskSearchInput, context: ToolExecutionContext) -> ToolOutput:
@@ -238,16 +233,15 @@ def _kpi_query(repository: SafeQueryRepository | None) -> ToolHandler:
     def handler(arguments: KPIQueryInput, context: ToolExecutionContext) -> ToolOutput:
         if repository is None:
             raise RuntimeError("kpi_repository_not_configured")
-        team = arguments.team_scope or arguments.department_scope
-        scope = _scope(team, context)
-        params: dict[str, Any] = {
-            "team_scope": scope,
-            "department_scope": scope,
-            "metric_date": arguments.metric_date,
-            "as_of_date": arguments.as_of_date,
-        }
-        rows = repository.run(arguments.query_name, params)
-        return ToolOutput(data=rows, performed_action="read-only KPI query completed")
+        result = SQLAnalyticsTool(repository).execute(
+            arguments,
+            SQLAnalyticsContext(
+                allowed_teams=context.allowed_teams,
+                allowed_access_levels=context.allowed_access_levels,
+                max_sql_rows=context.max_sql_rows,
+            ),
+        )
+        return ToolOutput(data=list(result.rows), performed_action="read-only KPI query completed")
 
     return handler
 
@@ -272,12 +266,17 @@ def _draft_generation(arguments: DraftGenerationInput, context: ToolExecutionCon
     )
 
 
-def build_default_registry(*, kpi_repository: SafeQueryRepository | None = None) -> ToolRegistry:
+def build_default_registry(
+    *,
+    kpi_repository: SafeQueryRepository | None = None,
+    knowledge_tool: KnowledgeSearchTool | None = None,
+) -> ToolRegistry:
     """Build the fixed initial registry; no model-controlled registration exists."""
 
     registry = ToolRegistry()
+    knowledge_tool = knowledge_tool or KnowledgeSearchTool()
     registry.register(
-        ToolDefinition("approved_policy_search", "Search approved policy documents", PolicyLookupInput, "policy:read", False, 5.0, _policy_lookup)
+        ToolDefinition("approved_policy_search", "Search approved policy documents", PolicyLookupInput, "policy:read", False, 5.0, _policy_lookup(knowledge_tool))
     )
     registry.register(
         ToolDefinition("scoped_task_search", "Search scoped operational tasks", TaskSearchInput, "task:read", False, 5.0, _task_search)
