@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Corporate Operations Agentic AI Assistant
 
 Day 1 established the scope and governance foundation. Day 2 adds the local-first
@@ -68,3 +69,7 @@ test commands.
 The next implementation slice should connect the graph to an authenticated
 service-layer identity/RBAC boundary and approval persistence, while keeping
 executable external actions out of scope.
+=======
+# Corporate-AI-Agent
+Corporate AI agent that assists user in answering questions related to company document corpus and performing more tasks
+>>>>>>> origin/main
