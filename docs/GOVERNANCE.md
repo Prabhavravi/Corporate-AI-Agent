@@ -1,6 +1,6 @@
 # Corporate Operations Assistant Governance and Safety Policy
 
-**Policy status:** Day 9 baseline with advisory LightGBM task-priority and JAX KPI anomaly scoring
+**Policy status:** Day 10 baseline with deterministic risk classification and approval-gated workflow control
 
 **Owner:** Project engineering and governance team
 
@@ -110,6 +110,23 @@ Approval requests must contain: requester identity and role, proposed operation,
 Approval is single-use, scoped to the displayed payload, expires at a defined time, and is invalidated by material input, scope, policy, tool, or model changes. Before execution the service rechecks identity, permissions, data scope, policy version, approval status, and cancellation state. Rejection, expiry, cancellation, timeout, or approver unavailability must prevent execution and create an audit event.
 
 The current implementation does not support autonomous execution of R3 actions even with a natural-language approval. Any future support for a narrowly scoped external or irreversible action requires a separate policy revision, threat model, control design, and review.
+
+The workflow controller owns a deterministic low/medium/high classification. Low
+risk is limited to authorized read-only policy/task/KPI lookup. Medium risk
+covers analytical scoring and report preparation. High risk covers consequential
+draft preparation and any operation that could communicate, mutate state, approve
+payments, change permissions, or otherwise act externally. Registered tool policy
+may require approval within a class; model-proposed risk can only raise the
+effective class and is never allowed to lower it. Unknown or prohibited tools
+fail closed.
+
+Approval is persisted in the `approvals` table and is idempotent by payload. A
+pending request is represented by a LangGraph interrupt backed by a checkpoint
+keyed to the run ID. Resume values are treated as untrusted signals: execution
+resumes only after the database records an eligible reviewer, timestamp, reason,
+and `approved` status. The approval is atomically claimed once before execution;
+duplicate claims, expiry, cancellation, rejection, and missing approval stop the
+workflow.
 
 ## 7. Prompt-injection handling
 

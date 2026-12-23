@@ -132,6 +132,12 @@ class ToolRegistry:
         except KeyError as exc:
             raise KeyError(f"tool is not allowlisted: {name}") from exc
 
+    def validate_request(self, request: ToolCallRequest) -> ToolInput:
+        """Validate a proposed call without executing its handler."""
+
+        definition = self.get(request.tool_name)
+        return definition.input_schema.model_validate(request.arguments)
+
     @property
     def names(self) -> tuple[str, ...]:
         return tuple(sorted(self._tools))

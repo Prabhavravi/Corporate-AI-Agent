@@ -296,6 +296,36 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
   by deterministic F1/precision/tie-break rules. Test results are reporting
   only and cannot change the configured threshold.
 
+## Day 10 completed work
+
+- Added a deterministic low/medium/high risk classifier in `src/agent/risk.py`.
+  Risk is derived from the fixed tool policy; model output may raise risk but
+  cannot lower it. Unknown and prohibited operations fail closed.
+- Added `src/agent/review.py` to validate every proposed tool name and Pydantic
+  argument schema, role/data scope, duplicate calls, and approval requirements
+  before execution.
+- Added `src/agent/approvals.py` with a SQLite approval queue backed by the Day 2
+  `approvals` table. It records request/reviewer identity, timestamps, review
+  rationale, expiry, rejection, cancellation, idempotency, and an atomic
+  single-use execution claim.
+- Integrated LangGraph `interrupt`/`Command(resume=...)` behavior with a local
+  SQLite checkpoint saver keyed by `run_id`. Resume values are untrusted; only
+  an approved database record can resume execution.
+- Added approval lifecycle tests for low-risk execution, high-risk interruption,
+  unauthorized review, approval, rejection, cancellation, expiry, duplicate
+  execution, missing approval, resume, and prompt-injection attempts.
+
+## Day 10 decisions
+
+- Consequential follow-up drafts require an eligible manager approval and remain
+  non-sending previews. No message-send, production-write, payment, permission,
+  or unrestricted-SQL tool exists in the executable registry.
+- Approval requests are single-use and payload-idempotent. A failed, expired,
+  cancelled, rejected, or duplicate execution does not silently retry or treat a
+  missing decision as approval.
+- Local SQLite is the default persistence boundary for approvals and graph
+  checkpoints. External service/API/UI integration remains a later scope item.
+
 ## Day 1 decisions
 
 - Documentation-only foundation; no agent implementation, API, UI, model call, or tool executor is included yet.
@@ -336,11 +366,11 @@ See [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) for the detailed scope, role 
 | 14 | Evaluation and operations | KPI dashboard, MLflow tracking, Docker workflow, security checks |
 | 15 | Final validation | End-to-end tests, documentation, demo script, risk register, release review |
 
-## Pending tasks after Day 9
+## Pending tasks after Day 10
 
 - Integrate prepared datasets with authenticated service-layer identity, RBAC,
   purpose, policy, and row/column scope enforcement at the service boundary.
-- Add approval persistence, eligibility, expiry, cancellation, resume, audit
-  events, and replay metadata.
+- Connect the controller to authenticated service-layer identity/RBAC and expose
+  the approval queue through the future API/UI boundary.
 - Add MLflow tracking, FastAPI endpoints, Streamlit screens, Docker assets, and tests.
 - Validate all KPI definitions on a fixed, versioned evaluation dataset.

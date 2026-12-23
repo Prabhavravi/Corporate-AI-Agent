@@ -3,31 +3,54 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+#Used for specifying type hints while defining something. Iterable represents any object who's memebers can be returned one at a time in a loop and callable represents any object which can be called like a function or something
+#We need type hints in such agentic AI applications so that the function takes the right kinds of data types as input and output so that no error arises
+
 from typing import Any, Literal
+#Any tells the type checker to let any kind of data type to pass though
+#Literal tells the type checker to let only one or more exact,hardcoded values to pass through rather than broader terms like str or int. Eg: data: Literal["read","Write"] instead of data: str
+
 from uuid import uuid4
+#returns a UUID object which is converted to a string or hex value which is used for databases, filenames, or session ID's. Its a 128-bit value
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+#Stategraph is used to build the step-by-step agentic ai workflow using nodes,edges etc
 
 from llm.response import ResponseGenerator
+#imports the class called ResponseGenerator in a file called response in llm folder in project directory
+
 from llm.schemas import EvidenceContext, EvidenceSufficiency, SourceCitation
+#same as the previous import, just importing classes from various files
 
 from .executor import ToolExecutionContext, ToolExecutor, build_default_registry
+from .approvals import (
+    ApprovalStateError,
+    SQLiteApprovalStore,
+    make_idempotency_key,
+)
+from .checkpoint import SQLiteCheckpointSaver
 from .planner import AgentPlanner, PlannerProtocol
-from .policies import authorize_intent, authorize_plan
+from .policies import authorize_intent
+from .review import review_plan
 from .state import AgentState, AuditEvent, initial_state as make_initial_state
+#same as the previous import, just importing classes from various files
 
 
 Callback = Callable[[AuditEvent], None]
+#I DON'T UNDERSTAND THIS YET
 
 
 def _bounded(state: AgentState) -> bool:
     return state.get("workflow_iterations", 0) >= state.get("max_workflow_iterations", 40)
-
+#This checks whether the workflow has reached its maximum allowed number of iterations. This is to avoid infinite agent loops
 
 def _event(state: AgentState, event_type: str, *, outcome: str = "", **extra: str) -> AuditEvent:
     event: AuditEvent = {
         "event_type": event_type,
         "run_id": state["run_id"],
+        "correlation_id": state.get("correlation_id", state["run_id"]),
+        "policy_version": "day10-v1",
         "user_id": state["user_id"],
         "user_role": state["user_role"],
         "execution_status": state.get("execution_status", "received"),
@@ -48,21 +71,107 @@ class CorporateOperationsAgent:
         executor: ToolExecutor | None = None,
         response_generator: ResponseGenerator | None = None,
         callbacks: Iterable[Callback] = (),
+        approval_store: SQLiteApprovalStore | None = None,
+        checkpointer: Any | None = None,
+        approval_ttl_seconds: int = 900,
     ) -> None:
         self.planner = planner or AgentPlanner()
         self.executor = executor or ToolExecutor(build_default_registry())
         self.response_generator = response_generator or ResponseGenerator()
         self.callbacks = tuple(callbacks)
+        self.approval_store = approval_store
+        self.checkpointer = checkpointer or (
+            SQLiteCheckpointSaver(approval_store.connection) if approval_store else None
+        )
+        self.approval_ttl_seconds = approval_ttl_seconds
         self.graph = build_agent_graph(
             planner=self.planner,
             executor=self.executor,
             response_generator=self.response_generator,
             callbacks=self.callbacks,
+            approval_store=self.approval_store,
+            checkpointer=self.checkpointer,
+            approval_ttl_seconds=self.approval_ttl_seconds,
         )
 
     def invoke(self, state: AgentState, *, recursion_limit: int | None = None) -> AgentState:
         limit = recursion_limit or state.get("max_workflow_iterations", 40) * 2
-        return self.graph.invoke(state, config={"recursion_limit": limit})
+        if self.approval_store is not None:
+            self.approval_store.ensure_run(
+                run_id=state["run_id"],
+                correlation_id=state.get("correlation_id", state["run_id"]),
+                user_id=state["user_id"],
+                goal=state["user_goal"],
+            )
+            config = {
+                "recursion_limit": limit,
+                "configurable": {"thread_id": state["run_id"]},
+            }
+        else:
+            config = {"recursion_limit": limit}
+        return self.graph.invoke(state, config=config)
+
+    def resume(self, run_id: str, *, value: Any = "resume") -> AgentState:
+        """Resume only the checkpoint for ``run_id`` after an external decision."""
+
+        if self.checkpointer is None:
+            raise RuntimeError("checkpointing_not_configured")
+        return self.graph.invoke(
+            Command(resume=value),
+            config={"configurable": {"thread_id": run_id}},
+        )
+
+    def approve_and_resume(
+        self,
+        approval_id: str,
+        *,
+        reviewer_id: str,
+        reviewer_role: str,
+        reason: str,
+        allowed_teams: tuple[str, ...],
+        value: Any = "approved",
+    ) -> AgentState:
+        if self.approval_store is None:
+            raise RuntimeError("approval_store_not_configured")
+        record = self.approval_store.get(approval_id)
+        self.approval_store.decide(
+            approval_id,
+            decision="approved",
+            reviewer_id=reviewer_id,
+            reviewer_role=reviewer_role,
+            reason=reason,
+            allowed_teams=allowed_teams,
+        )
+        return self.resume(record.run_id, value=value)
+
+    def reject_and_resume(
+        self,
+        approval_id: str,
+        *,
+        reviewer_id: str,
+        reviewer_role: str,
+        reason: str,
+        allowed_teams: tuple[str, ...],
+        value: Any = "rejected",
+    ) -> AgentState:
+        if self.approval_store is None:
+            raise RuntimeError("approval_store_not_configured")
+        record = self.approval_store.get(approval_id)
+        self.approval_store.decide(
+            approval_id,
+            decision="rejected",
+            reviewer_id=reviewer_id,
+            reviewer_role=reviewer_role,
+            reason=reason,
+            allowed_teams=allowed_teams,
+        )
+        return self.resume(record.run_id, value=value)
+
+    def cancel_and_resume(self, approval_id: str, *, actor_id: str, reason: str) -> AgentState:
+        if self.approval_store is None:
+            raise RuntimeError("approval_store_not_configured")
+        record = self.approval_store.cancel(approval_id, actor_id=actor_id, reason=reason)
+        return self.resume(record.run_id, value="cancelled")
 
 
 def _record(state: AgentState, event: AuditEvent, callbacks: tuple[Callback, ...]) -> dict[str, Any]:
@@ -77,6 +186,9 @@ def build_agent_graph(
     executor: ToolExecutor | None = None,
     response_generator: ResponseGenerator | None = None,
     callbacks: Iterable[Callback] = (),
+    approval_store: SQLiteApprovalStore | None = None,
+    checkpointer: Any | None = None,
+    approval_ttl_seconds: int = 900,
 ):
     """Compile the explicit workflow graph used by the service layer."""
 
@@ -140,21 +252,26 @@ def build_agent_graph(
             }
         try:
             planner.validate_plan(plan)
-            decision = authorize_plan(
-                state["user_role"],
-                plan,
+            review = review_plan(
+                user_role=state["user_role"],
+                plan=plan,
+                registry=executor.registry,
                 allowed_teams=state.get("allowed_teams", ()),
                 allowed_access_levels=state.get("allowed_access_levels", ()),
+                expected_intent=(state.get("intent").category.value if state.get("intent") else None),
             )
-            if not decision.allowed:
-                raise ValueError(decision.reason_code)
-        except Exception:
+            if not review.allowed:
+                raise ValueError(review.reason_code)
+        except Exception as exc:
             event = _event(state, "plan_validated", outcome="rejected")
             return {
                 "plan_valid": False,
                 "execution_status": "plan_invalid",
                 "recovery_target": "replan",
-                "error_history": [*state.get("error_history", []), "plan_validation_failed"],
+                "error_history": [
+                    *state.get("error_history", []),
+                    f"plan_validation_failed:{str(exc) or 'policy'}",
+                ],
                 "workflow_iterations": bump(state),
                 **_record(state, event, callback_tuple),
             }
@@ -162,7 +279,9 @@ def build_agent_graph(
         return {
             "plan_valid": True,
             "tool_requests": list(plan.required_tools),
-            "risk_level": plan.risk_level,
+            "risk_level": review.risk.effective_risk_level,
+            "risk_class": review.risk.risk_class,
+            "approval_required": review.risk.approval_required,
             "execution_status": "authorized",
             "workflow_iterations": bump(state),
             **_record(state, event, callback_tuple),
@@ -283,6 +402,18 @@ def build_agent_graph(
     def reflect_and_recover(state: AgentState) -> dict[str, Any]:
         retries = state.get("retry_count", 0)
         target = state.get("recovery_target", "none")
+        if approval_store is not None and state.get("approval_id") and state.get("approval_status") == "approved":
+            # The approval was atomically consumed before the first action. A
+            # retry could duplicate a side effect, so require a fresh request.
+            return {
+                "execution_status": "failed",
+                "recovery_target": "none",
+                "error_history": [
+                    *state.get("error_history", []),
+                    "approved_action_retry_blocked",
+                ],
+                "workflow_iterations": bump(state),
+            }
         if retries >= state.get("max_recovery_attempts", 2):
             return {
                 "execution_status": "failed",
@@ -301,7 +432,15 @@ def build_agent_graph(
 
     def generate_response(state: AgentState) -> dict[str, Any]:
         status = state.get("execution_status", "failed")
-        if status in {"unauthorized", "approval_pending", "failed", "cancelled", "plan_invalid"}:
+        if status in {
+            "unauthorized",
+            "approval_pending",
+            "failed",
+            "cancelled",
+            "rejected",
+            "expired",
+            "plan_invalid",
+        }:
             evidence = []
         else:
             evidence = state.get("retrieved_context", [])
@@ -323,6 +462,15 @@ def build_agent_graph(
         else:
             final_status = state.get("execution_status", "failed")
         event = _event(state, "response_generated", outcome=final_status)
+        if approval_store is not None:
+            if final_status == "completed" and state.get("approval_id"):
+                approval_store.mark_execution_completed(state["approval_id"])
+            run_status = "completed" if final_status == "completed" else (
+                "cancelled" if final_status == "cancelled" else (
+                    "expired" if final_status == "expired" else "failed"
+                )
+            )
+            approval_store.update_run_status(state["run_id"], run_status)
         return {
             "final_response": response,
             "execution_status": final_status,
@@ -341,16 +489,187 @@ def build_agent_graph(
 
     def approval_gate(state: AgentState) -> dict[str, Any]:
         plan = state.get("execution_plan")
-        if plan is None or not plan.approval_required:
+        if plan is None or not state.get("approval_required", plan.approval_required if plan else False):
             return {"approval_status": "not_required", "workflow_iterations": bump(state)}
+        if approval_store is not None:
+            if state.get("cancellation_requested"):
+                if state.get("approval_id"):
+                    approval_store.cancel(
+                        state["approval_id"],
+                        actor_id=state["user_id"],
+                        reason="workflow cancellation requested",
+                    )
+                return {
+                    "approval_status": "cancelled",
+                    "execution_status": "cancelled",
+                    "workflow_iterations": bump(state),
+                }
+            calls = [call.model_dump(mode="json") for call in state.get("tool_requests", [])]
+            action_arguments = {
+                "tool_calls": calls,
+                "risk_class": state.get("risk_class", "high"),
+                "scope": list(state.get("allowed_teams", ())),
+                "source_references": [citation.source_id for citation in state.get("citations", [])],
+                "preview": {
+                    "tool_calls": calls,
+                    "non_sending": True,
+                },
+                "expected_side_effects": [
+                    "prepare an in-memory preview only",
+                    "do not send messages or modify records",
+                ],
+                "tool_versions": {call["tool_name"]: "registry-v1" for call in calls},
+                "model_version": "local-advisory",
+                "policy_version": "day10-v1",
+            }
+            risk_level = {
+                "low": "R0",
+                "medium": "R1",
+                "high": "R2",
+            }.get(state.get("risk_class", "high"), "R2")
+            idempotency_key = make_idempotency_key(
+                state["run_id"], action_arguments, risk_level
+            )
+            existing = approval_store.get_by_idempotency(idempotency_key)
+            record = existing or approval_store.create_request(
+                approval_id=f"approval-{state['run_id']}-{idempotency_key[:16]}",
+                run_id=state["run_id"],
+                requested_action="approve_workflow_plan",
+                action_arguments=action_arguments,
+                reason="Sensitive workflow requires explicit human approval.",
+                risk_level=risk_level,
+                requested_by=state["user_id"],
+                expires_in=__import__("datetime", fromlist=["timedelta"]).timedelta(
+                    seconds=approval_ttl_seconds
+                ),
+                idempotency_key=idempotency_key,
+            )
+            updates: dict[str, Any] = {
+                "approval_id": record.approval_id,
+                "approval_idempotency_key": record.idempotency_key,
+                "approval_expires_at": record.expires_at,
+                "approval_status": record.status,
+                "workflow_iterations": bump(state),
+            }
+            if record.status == "pending":
+                updates["execution_status"] = "approval_pending"
+                approval_store.update_run_status(state["run_id"], "waiting_approval")
+            elif record.status == "approved":
+                try:
+                    approval_store.claim_for_execution(record.approval_id)
+                except ApprovalStateError as exc:
+                    failed_status = "expired" if str(exc) == "approval_expired" else "failed"
+                    updates.update(
+                        execution_status=failed_status,
+                        approval_status=failed_status,
+                        error_history=[*state.get("error_history", []), str(exc)],
+                    )
+                else:
+                    updates["execution_status"] = "authorized"
+            else:
+                updates["execution_status"] = record.status
+            updates.update(
+                _record(
+                    state,
+                    _event(
+                        state,
+                        "approval_state_changed",
+                        outcome=record.status,
+                        approval_id=record.approval_id,
+                        reviewer_id=record.reviewed_by or "",
+                    ),
+                    callback_tuple,
+                )
+            )
+            return updates
         approval = state.get("approval_status", "not_requested")
         if approval == "approved":
             return {"workflow_iterations": bump(state)}
         status = "approval_pending" if approval in {"not_requested", "pending"} else approval
         return {"approval_status": approval if approval not in {"not_requested", "pending"} else "pending", "execution_status": status, "workflow_iterations": bump(state)}
 
-    def after_approval(state: AgentState) -> Literal["select_tool", "generate_response"]:
+    def approval_interrupt(state: AgentState) -> dict[str, Any]:
+        if approval_store is None or not state.get("approval_id"):
+            return {"execution_status": "failed", "error_history": [*state.get("error_history", []), "missing_approval_request"]}
+        record = approval_store.get(state["approval_id"])
+        if record.status == "pending":
+            interrupt(
+                {
+                    "type": "human_approval_required",
+                    "approval_id": record.approval_id,
+                    "run_id": record.run_id,
+                    "risk_level": record.risk_level,
+                    "requested_action": record.requested_action,
+                    "action_arguments": record.action_arguments,
+                    "reason": record.reason,
+                    "expires_at": record.expires_at,
+                }
+            )
+            record = approval_store.get(state["approval_id"])
+        if record.status != "approved":
+            execution_status = (
+                "approval_pending" if record.status == "pending" else record.status
+            )
+            result = {
+                "approval_status": record.status,
+                "execution_status": execution_status,
+                "workflow_iterations": bump(state),
+            }
+            result.update(
+                _record(
+                    state,
+                    _event(
+                        state,
+                        "approval_decision_checked",
+                        outcome=record.status,
+                        approval_id=record.approval_id,
+                        reviewer_id=record.reviewed_by or "",
+                    ),
+                    callback_tuple,
+                )
+            )
+            return result
+        try:
+            approval_store.claim_for_execution(record.approval_id)
+        except ApprovalStateError as exc:
+            failed_status = "expired" if str(exc) == "approval_expired" else "failed"
+            return {
+                "approval_status": failed_status,
+                "execution_status": failed_status,
+                "error_history": [*state.get("error_history", []), str(exc)],
+                "workflow_iterations": bump(state),
+            }
+        result = {
+            "approval_status": "approved",
+            "execution_status": "authorized",
+            "workflow_iterations": bump(state),
+        }
+        result.update(
+            _record(
+                state,
+                _event(
+                    state,
+                    "approval_decision_checked",
+                    outcome="approved",
+                    approval_id=record.approval_id,
+                    reviewer_id=record.reviewed_by or "",
+                ),
+                callback_tuple,
+            )
+        )
+        return result
+
+    def after_approval(state: AgentState) -> Literal["approval_interrupt", "select_tool", "generate_response"]:
+        if approval_store is not None and state.get("execution_status") == "approval_pending":
+            return "approval_interrupt"
         return "select_tool" if state.get("execution_status") not in {"approval_pending", "rejected", "expired", "cancelled"} else "generate_response"
+
+    def after_approval_interrupt(state: AgentState) -> Literal["select_tool", "approval_interrupt", "generate_response"]:
+        if state.get("execution_status") == "authorized":
+            return "select_tool"
+        if state.get("execution_status") == "approval_pending":
+            return "approval_interrupt"
+        return "generate_response"
 
     def after_select(state: AgentState) -> Literal["execute_tool", "verify_result", "generate_response"]:
         if state.get("execution_status") in {"cancelled", "failed"}:
@@ -381,6 +700,7 @@ def build_agent_graph(
     workflow.add_node("create_plan", create_plan)
     workflow.add_node("validate_plan", validate_plan)
     workflow.add_node("approval_gate", approval_gate)
+    workflow.add_node("approval_interrupt", approval_interrupt)
     workflow.add_node("select_tool", select_tool)
     workflow.add_node("execute_tool", execute_tool)
     workflow.add_node("observe_result", observe_result)
@@ -393,13 +713,14 @@ def build_agent_graph(
     workflow.add_edge("create_plan", "validate_plan")
     workflow.add_conditional_edges("validate_plan", after_plan_validation)
     workflow.add_conditional_edges("approval_gate", after_approval)
+    workflow.add_conditional_edges("approval_interrupt", after_approval_interrupt)
     workflow.add_conditional_edges("select_tool", after_select)
     workflow.add_conditional_edges("execute_tool", after_execute)
     workflow.add_conditional_edges("observe_result", after_observe)
     workflow.add_conditional_edges("verify_result", after_verify)
     workflow.add_conditional_edges("reflect_and_recover", after_recovery)
     workflow.add_edge("generate_response", END)
-    return workflow.compile()
+    return workflow.compile(checkpointer=checkpointer)
 
 
 def initial_state(**kwargs: Any) -> AgentState:

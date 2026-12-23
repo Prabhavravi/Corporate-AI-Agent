@@ -71,3 +71,17 @@ scope. The output includes a versioned score, validation-selected threshold,
 target-gap evidence, robust historical deviation, and `advisory_only: true`.
 It does not write data, authorize work, or send messages. Unsupported metrics,
 missing scope, invalid values, and empty authorized results fail closed.
+
+## Workflow controller and approval gates
+
+`src/agent/review.py` is the server-side preflight for every plan. It checks the
+fixed registry, typed arguments, role allowlist, data scope, duplicate calls,
+and prohibited operations. `src/agent/risk.py` classifies registered tools as
+low, medium, or high risk independently of model output. Follow-up drafts are
+high risk and require an eligible human reviewer; they return `send: false` and
+are never transmitted.
+
+`SQLiteApprovalStore` exposes the pending queue and explicit approve, reject,
+cancel, expire, and one-time claim transitions. Approval-gated graphs pause at
+a LangGraph interrupt and resume from a checkpoint only after the approval row
+is `approved`. A resume payload alone is never treated as authorization.

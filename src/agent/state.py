@@ -66,12 +66,16 @@ class AuditEvent(TypedDict, total=False):
 
     event_type: str
     run_id: str
+    correlation_id: str
+    policy_version: str
     user_id: str
     user_role: str
     execution_status: str
     tool_name: str
     outcome: str
     error_code: str
+    approval_id: str
+    reviewer_id: str
 
 
 class AgentState(TypedDict, total=False):
@@ -89,7 +93,12 @@ class AgentState(TypedDict, total=False):
     retrieved_context: list[EvidenceContext]
     citations: list[SourceCitation]
     risk_level: RiskLevel | None
+    risk_class: Literal["low", "medium", "high"] | None
+    approval_required: bool
     approval_status: ApprovalStatus
+    approval_id: str | None
+    approval_idempotency_key: str | None
+    approval_expires_at: str | None
     execution_status: ExecutionStatus
     verification_result: VerificationResult
     final_response: AgentResponse | None
@@ -119,6 +128,7 @@ class AgentState(TypedDict, total=False):
 def initial_state(
     *,
     run_id: str,
+    correlation_id: str | None = None,
     user_id: str,
     user_role: str,
     user_goal: str,
@@ -139,6 +149,7 @@ def initial_state(
         raise ValueError("execution bounds must be positive, except recovery attempts may be zero")
     return AgentState(
         run_id=run_id,
+        correlation_id=correlation_id or run_id,
         user_id=user_id,
         user_role=user_role,
         user_goal=user_goal,
@@ -150,7 +161,12 @@ def initial_state(
         retrieved_context=[],
         citations=[],
         risk_level=None,
+        risk_class=None,
+        approval_required=False,
         approval_status=approval_status,
+        approval_id=None,
+        approval_idempotency_key=None,
+        approval_expires_at=None,
         execution_status="received",
         verification_result={},
         final_response=None,

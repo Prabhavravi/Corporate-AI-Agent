@@ -1,12 +1,14 @@
 # Corporate Operations Agent Architecture
 
-## Day 6 agent core
+## Day 10 agent core
 
 The agent is a single bounded LangGraph execution graph. LangChain supplies the
 Ollama-backed intent, plan, and response components; model output remains
 advisory. Authentication, role authorization, data scope, allowlisted tools,
-approval state, cancellation, and final citation assembly are deterministic
-application controls.
+approval state, cancellation, risk classification, and final citation assembly
+are deterministic application controls. The Day 10 controller persists approval
+records in SQLite and uses a LangGraph checkpointer keyed by `run_id` for
+interrupt/resume behavior.
 
 ```mermaid
 flowchart TD
@@ -19,7 +21,9 @@ flowchart TD
     X -- retries remain --> C
     X -- exhausted --> R
     V -- valid --> A{approval_gate}
-    A -- pending/rejected/expired --> R
+    A -- pending --> H[interrupt + persisted approval request]
+    H -- approved + single-use claim --> S
+    H -- rejected/expired/cancelled --> R
     A -- not required/approved --> S[select_tool\nfixed registry]
     S -- calls remain --> E[execute_tool\nvalidated args + timeout]
     E --> O[observe_result\nredacted structured result]
@@ -33,6 +37,20 @@ flowchart TD
     R --> END([Cited final response + audit events])
 ```
 
+## Risk and approval boundaries
+
+`src/agent/risk.py` classifies each registered operation into low, medium, or
+high risk. `src/agent/review.py` validates every tool name and argument schema,
+checks role and data scope, rejects prohibited operations, and raises risk to the
+policy-owned level when model output proposes a lower level. The model never
+creates a permission, approval, or tool registration.
+
+`SQLiteApprovalStore` uses the existing `approvals` table for queueing,
+reviewer identity, review timestamps, review rationale, expiry, cancellation,
+idempotency, and one-time execution claims. `CorporateOperationsAgent.resume`
+uses `Command(resume=...)`, but the resume value is never interpreted as an
+approval. A decision must already be present in the approval row.
+
 ## State boundaries
 
 - `AgentState` is one workflow execution and includes the current short-term
@@ -42,7 +60,8 @@ flowchart TD
 - `tool_results`, `retrieved_context`, and `citations` are collected only from
   fixed registry handlers. Final citations are rebuilt from those results.
 - `audit_events` are redacted event metadata for a caller-owned append-only
-  audit sink. Day 6 does not add unrestricted persistence.
+  audit sink. Approval transitions include correlation, approval, and reviewer
+  identifiers without copying sensitive action payloads into the event.
 
 ## Tool controls
 

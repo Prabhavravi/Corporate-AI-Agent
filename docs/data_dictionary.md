@@ -176,14 +176,19 @@ expired pending records before execution and re-check cancellation and policy.
 | `status` | TEXT | Required; `pending`, `approved`, `rejected`, `cancelled`, or `expired`. |
 | `requested_by` | TEXT | Required requester identity. |
 | `reviewed_by` | TEXT | Null while pending; required after review. |
+| `review_reason` | TEXT | Null while pending; required non-empty reviewer rationale after review. |
 | `created_at` | TIMESTAMP | Required request timestamp. |
 | `reviewed_at` | TIMESTAMP | Null while pending; required after review and not before creation. |
 | `expires_at` | TIMESTAMP | Required and later than creation. |
 | `idempotency_key` | TEXT | Required and unique. |
+| `execution_claimed_at` | TIMESTAMP | Null until the approved action is atomically claimed; prevents duplicate execution. |
+| `execution_completed_at` | TIMESTAMP | Set after the claimed workflow completes successfully. |
 
 The table has a foreign key to `agent_runs` and an index on `(run_id, status,
 expires_at)`. State checks require pending approvals to have no review identity
-or timestamp, and terminal approval states to have both.
+or timestamp, and terminal approval states to have reviewer identity, timestamp,
+and rationale. Execution claims are separate from review status so an approved
+request can still be consumed only once.
 
 ## Relationships
 

@@ -93,17 +93,22 @@ CREATE TABLE IF NOT EXISTS approvals (
     status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected', 'cancelled', 'expired')),
     requested_by TEXT NOT NULL CHECK (length(trim(requested_by)) > 0),
     reviewed_by TEXT,
+    review_reason TEXT,
     created_at TIMESTAMP NOT NULL,
     reviewed_at TIMESTAMP,
     expires_at TIMESTAMP NOT NULL,
     idempotency_key TEXT NOT NULL UNIQUE,
+    execution_claimed_at TIMESTAMP,
+    execution_completed_at TIMESTAMP,
     FOREIGN KEY (run_id) REFERENCES agent_runs (run_id) ON DELETE CASCADE,
     CHECK (expires_at > created_at),
     CHECK (
-        (status = 'pending' AND reviewed_by IS NULL AND reviewed_at IS NULL)
+        (status = 'pending' AND reviewed_by IS NULL AND reviewed_at IS NULL
+         AND review_reason IS NULL)
         OR
         (status IN ('approved', 'rejected', 'cancelled', 'expired')
-         AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)
+         AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL
+         AND review_reason IS NOT NULL AND length(trim(review_reason)) > 0)
     ),
     CHECK (
         (reviewed_by IS NULL AND reviewed_at IS NULL)
